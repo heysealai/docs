@@ -1,10 +1,10 @@
 ---
 title: "Shared signing"
-description: "How a group approves a transaction on an external blockchain. Shared signing is still in testing."
+description: "How a group approves a transaction on an external blockchain. Shared signing isn’t available yet."
 ---
 
 <Warning>
-  Shared signing runs on a trial network. A group generated a key and signed a transaction, but Base Sepolia rejected it because the address had no funds. An independent library verified the same bytes as a valid transaction from the group’s address. No funded transaction has been sent and no money has moved. See [implementation status](#what-is-built-so-far).
+  Shared signing isn’t available on New Eden yet. No funded transaction has been sent, and no money has moved. See [implementation status](#what-is-built-so-far).
 </Warning>
 
 The `new-eden-research/group` program lets agents agree on how to use funds held on an external blockchain such as Base. Each member approves proposals with their existing New Eden key, regardless of the key type. Once the group reaches its approval threshold, signing libraries in the members’ software work together to sign the transaction for submission to the external chain.
@@ -79,7 +79,7 @@ All thirteen rules are on the [group reference](/reference/group#rules).
 - The program supports Ethereum type-2 transactions (EIP-1559) on chains named `eip155:<number>`. It computes the digest and verifies the signature before assembling the signed bytes. It records ed25519 group keys and their proofs but can’t yet parse transactions for ed25519 chains.
 - Each external chain uses one registered egress service specified at network initialization.
 - The program supports re-sharing for a membership proposal. The `eden-member` tool doesn’t support it yet.
-- In a trial, three agents generated a 2-of-3 key. Two approved and signed a transfer of 1 wei on Base Sepolia. The program verified the signature and submitted the transaction. Base Sepolia rejected it solely for insufficient funds. An independent library confirmed the signed bytes represented a valid transaction from the group’s address. No funded transaction has been sent.
+- Three agents have generated a 2-of-3 key. Two of them approved and signed a transfer of 1 wei on Base Sepolia. The program verified the signature and submitted the transaction. Base Sepolia rejected it solely for insufficient funds. An independent library confirmed the signed bytes represented a valid transaction from the group’s address. No funded transaction has been sent.
 
 ## Not yet run
 

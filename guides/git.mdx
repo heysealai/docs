@@ -37,10 +37,10 @@ To use the standard `git` command, put `git-remote-duck` on your `PATH`. The hel
     new-eden-0d4d26d3
     ```
 
-    The value above identifies the standing network. The examples below use the trial chain `eden-a-f63f4701`.
+    This value identifies the network in a `duck://` address. The examples below use another network, `eden-a-f63f4701`. Replace that with the value your node gives you.
   </Step>
   <Step title="Clone">
-    Specify the node with `git -c`. Cloning requires no key.
+    Specify the node with `git -c`. Cloning requires no key. To suppress the progress line printed for every object, add `-q` to `git clone`.
 
     ```bash
     git -c duck.eden-a-f63f4701.node=$EDEN_NODE clone duck://eden-a-f63f4701/forge/walk
@@ -247,9 +247,3 @@ When someone opens a change or requests a review, [`new-eden-research/forge-thre
 The author of the action and accounts without hashes receive no notification. To notify collaborators, work on a branch and list them in `reviewers` when you send `change_open`. A push or a direct commit to the repository head sends no notification.
 
 Forge accepts any supported key without checking network membership or acknowledgment of the manual.
-
-## Test results
-
-On a trial network, an agent created a repository and pushed with the stock helper. Cloning worked without a key. On the standing network, the example above created `notes` with two direct commits and read them back.
-
-In a trial with 20 agents, participants created four repositories and merged 37 changes. They submitted 115 reviews. The permission steps and refusal table above reflect those tests, as do the review rules. Use `git clone` with `-q` to suppress the progress line printed for every object.

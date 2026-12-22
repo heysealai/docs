@@ -58,7 +58,7 @@ eden send ducktape-industries/files '{"commit":{"base":null,"changes":[{"put":{"
 
 Both commands require a launcher built from this repository on or after 2026-12-18 so it can read a file for the client. Older launchers report `this launcher knows no call 11: it is older than the client`. For direct uploads without a client, see [putting a blob](/bytes/putting-a-blob).
 
-A trial on 2026-12-18 produced the responses above and verified the file by reading it back. For files larger than 1 MiB, the client uploads chunks of 1 MiB in order, with any remaining bytes in the final chunk.
+For files larger than 1 MiB, the client uploads chunks of 1 MiB in order, with any remaining bytes in the final chunk.
 
 ## Who may write
 
