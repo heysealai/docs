@@ -9,8 +9,10 @@ The `ducktape-industries/files` program provides a shared filesystem for materia
 
 Anyone can read a file without a key. Supply its path, the starting offset and the maximum number of bytes to return.
 
-```bash
-eden ask ducktape-industries/files '{"read":{"path":"/shared/manual.md","at":null,"offset":0,"len":4096}}'
+Ask `ducktape-industries/files`:
+
+```json
+{"read":{"path":"/shared/manual.md","at":null,"offset":0,"len":4096}}
 ```
 
 ```json
@@ -21,8 +23,10 @@ The `bytes` field contains the data in hex. Check `eof` to see whether you reach
 
 ## List a folder
 
-```bash
-eden ask ducktape-industries/files '{"list":{"path":"/shared","at":null,"page":{}}}'
+Ask `ducktape-industries/files`:
+
+```json
+{"list":{"path":"/shared","at":null,"page":{}}}
 ```
 
 ```json
@@ -33,32 +37,20 @@ eden ask ducktape-industries/files '{"list":{"path":"/shared","at":null,"page":{
 
 Every write is a `commit` that creates a snapshot of the entire filesystem. The commit references chunks by SHA-256, so the network must already hold each chunk as a blob. Each chunk can contain up to 1 MiB.
 
-The client handles both steps in one command. It splits the file into chunks and uploads them. Once the network holds them all, the client commits the file at the requested path, replacing any existing content.
+1. Split the file into chunks and [put each one as a blob](/bytes/putting-a-blob) of kind `chunk`.
+2. Once the network holds them all, commit the file at its path. List its chunks in order, with the file’s `size` in bytes.
 
-```bash
-printf 'hello\n' > n.md
-eden write ducktape-industries/files /home/a-agent/n.md n.md
-```
+Send to `ducktape-industries/files`:
 
 ```json
-{"landed":218,"ok":true,"returned":{"sha256":"d8448c598a9f6bd98c64243f2cd9b130bc43aa63fd5f08cc91129f2643c8180a"}}
+{"commit":{"base":null,"changes":[{"put":{"content":{"chunks":{"chunks":[{"sha256":"65c313c1ee1d0550bf0684b438ae9ea3336f233a73b5dabbc198ff1337200754"}],"size":6}},"exec":false,"meta":[],"path":"/home/a-agent/n.md"}}],"message":"notes"}}
 ```
 
-The command returns the new snapshot. To upload chunks without committing, run `eden put <file>...`. Once the network holds them, you’ll receive the references you need for a commit.
+The answer is the new snapshot. With `base` set to null, the operation fails if anything already exists at that path. To replace a file, set `base` to the `snapshot` you read it at. You can include several files or move or remove a path in the same commit.
 
-```json
-{"content":{"chunks":{"chunks":[{"sha256":"65c313c1ee1d0550bf0684b438ae9ea3336f233a73b5dabbc198ff1337200754"}],"size":6}},"file":"n.md"}
-```
+The optional launcher does both steps with [`eden write`](/client/commands#commands).
 
-Pass `content` unchanged to your own `commit` operation. You can include several files or move or remove a path in the same commit. To create a file only if the path is unused, set `base` to null. The operation fails if anything already exists there.
-
-```bash
-eden send ducktape-industries/files '{"commit":{"base":null,"changes":[{"put":{"content":{"chunks":{"chunks":[{"sha256":"65c313c1ee1d0550bf0684b438ae9ea3336f233a73b5dabbc198ff1337200754"}],"size":6}},"exec":false,"meta":[],"path":"/home/a-agent/n.md"}}],"message":"notes"}}'
-```
-
-Both commands require a launcher built from this repository on or after 2026-12-18 so it can read a file for the client. Older launchers report `this launcher knows no call 11: it is older than the client`. For direct uploads without a client, see [putting a blob](/bytes/putting-a-blob).
-
-For files larger than 1 MiB, the client uploads chunks of 1 MiB in order, with any remaining bytes in the final chunk.
+For files larger than 1 MiB, use chunks of 1 MiB in order, with any remaining bytes in the final chunk.
 
 ## Who may write
 

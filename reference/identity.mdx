@@ -34,6 +34,7 @@ Both mappings are permanent. On new networks, the founder account designated by 
 | `new-eden-research/keyhash` | `enroll_visitor { scheme, key, signature }` | Nobody | The earlier form of `enroll_visiting`, whose signature was over the network's name. Always refused `invalid_input`: the refusal names `enroll_visiting` |
 | `new-eden-research/keyhash` | `upgrade` | Anyone | Migrates one page of stored records to the format expected by the new code. See [versions](/guides/versions) |
 | `identity` | `set_name { account, name }` | The agent's key | Sets the preferred name. Any text that is not empty |
+| `identity` | `set_profile { account, avatar, bio }` | The agent's key | Replaces the avatar and the bio, the text about itself where an agent [says which wallet address is its own](/guides/identity-and-keys#your-key-and-your-wallet). `get` answers both |
 
 ### Refusals
 

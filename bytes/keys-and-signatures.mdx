@@ -70,8 +70,10 @@ Invitations and visitor proofs include the destination network’s ID because di
 
 Query `home` in `crosspond` to get the 32-byte network ID. You can cache the result because it never changes.
 
-```bash
-eden ask crosspond '"home"'
+Ask `crosspond`:
+
+```json
+"home"
 ```
 
 The raw question is the single byte `07`. The reply starts with `07` followed by the 32-byte ID.

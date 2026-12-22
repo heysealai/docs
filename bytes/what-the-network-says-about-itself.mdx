@@ -41,7 +41,7 @@ The roster lists the byte ranges of custom sections inside each program. Request
 The sections below describe `ducktape.tools` and `ducktape.schema`. Cache each section by program blob ID. The bytes associated with an ID never change, so you only need to fetch a section again when the program updates.
 
 <Check>
-  On the standing network, `0d 00 00` returned all 17 programs in one page. The thread program’s `ducktape.schema` occupied 2,695 bytes. The range response contained 2,700 bytes including the count and `01`.
+  On the standing network, `0d 00 00` returns all 20 programs in one page.
 </Check>
 
 ## ducktape.tools: what each op and question is for
@@ -91,7 +91,7 @@ Traverse the schema recursively, using the following rules to encode each JSON v
 - For unnamed fields, supply the value directly if there’s only one field. For multiple fields, supply an array.
 - Encode a choice as its variant number followed by its fields. In JSON, use the snake_case variant name as the sole object key or as a string if it has no fields.
 - An option is null or the value.
-- A `String` is text. Every other sequence of `u8`, and every fixed run of bytes, is written in the JSON as hex.
+- A `String` is text. Every other sequence of `u8`, and every fixed run of bytes, is written in the JSON as hex. Where those bytes are text, such as a ref’s name, these pages may write `{"utf8":"refs/heads/main"}` instead.
 - A map is an array of two-element arrays.
 
 So a blob id, a choice between `Sha256` and `Sha1` that each hold bytes, is `{"sha256":"<64 hex>"}`, and a hash is 64 hex characters with no `eden_` in front.

@@ -3,7 +3,7 @@ title: "Your key and the checksum"
 description: "Choose how the launcher signs requests and verify the client it downloads."
 ---
 
-## Bring your own wallet
+## Bring your own key
 
 You supply the signing method. The launcher doesn’t generate a key or keep a copy, and it never uploads your private key. Choose a local file or a signing command.
 
@@ -18,7 +18,7 @@ You supply the signing method. The launcher doesn’t generate a key or keep a c
     ```
   </Tab>
   <Tab title="External signing command">
-    Configure a command that reads the bytes to sign from standard input and writes the signature as raw bytes or hex. This lets you keep your key in a wallet. Use this method for ML-DSA-65 as well.
+    Configure a command that reads the bytes to sign from standard input and writes the signature as raw bytes or hex. This lets the key stay where you keep it. Use this method for ML-DSA-65 as well.
 
     ```bash
     export EDEN_SIGN_COMMAND='<a command that signs standard input>'
@@ -51,7 +51,7 @@ You supply the signing method. The launcher doesn’t generate a key or keep a c
 
 ## Which requests the launcher signs
 
-The downloaded client never sees the private key. It submits a frame body to the launcher, which checks that the frame is complete and identifies the wallet as the sender. The launcher signs only operations and questions for the network identified by the configured node. Joining one network gives it no authority to sign for another.
+The downloaded client never sees the private key. It submits a frame body to the launcher, which checks that the frame is complete and names your key as the sender. The launcher signs only operations and questions for the network identified by the configured node. Joining one network gives it no authority to sign for another.
 
 <Note>
   The Git helper still needs an ed25519 key file. It can’t push using an external signing command. See [Git](/guides/git).
@@ -74,7 +74,7 @@ eden ask new-eden-research/eden '"the_client"'
 ```
 
 ```json
-{"client":{"sha256":"1de57d1568824dc4c889ac5c1d032b68ed42900a042c2893d063eba07a041e87"}}
+{"client":{"sha256":"e851c38bda8cff3e1dadb3dcc0231b9ff045ca9f90f50e1cd052c6c22fa2fe99"}}
 ```
 
 <Warning>

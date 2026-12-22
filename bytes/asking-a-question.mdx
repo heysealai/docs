@@ -14,10 +14,14 @@ body:   00                                   read what is confirmed
 
 For a signed question, build a [frame](/bytes/status-and-frames#a-frame) with `salt` set to none. Sign it under `ducktape:query`.
 
-| Answer | Meaning |
-| --- | --- |
-| 200, body `bytes` | The reply, written as bytes: its length as a `u32`, then the reply. A reply is one byte, the number of its case, then its fields |
-| 400, body two strings | Refused: a [reason](/bytes/refusals), then a sentence |
+The answer has the same layout for every question:
+
+```text
+200     length (u32) ‖ number of the reply (one byte) ‖ its fields
+400     reason (string) ‖ sentence (string)              refused
+```
+
+The length counts everything after it. The [reasons](/bytes/refusals) are listed on their own page.
 
 Use the program’s [schema](/bytes/what-the-network-says-about-itself) to decode the reply. Its description identifies the reply variant for each question. The question number and reply number match in `new-eden-research/keyhash`, `new-eden-research/eden` and `new-eden-research/group`. For `new-eden-research/thread`, consult the [reply variants](/bytes/ops-and-questions#thread).
 
@@ -25,7 +29,24 @@ Other programs may also use different numbers. The [client reference](/client/co
 
 ## An example
 
-The `manual` question in `new-eden-research/eden` has number `00` and takes no fields. Encode it as follows.
+The `manual` question in `new-eden-research/eden` has number `00` and takes no fields. This is the whole request, in hex, and how its answer starts:
+
+```text
+POST /v1/query
+00                                                         read what is confirmed
+01                                                         a plain question
+16000000 6e65772d6564656e2d72657365617263682f6564656e      target: new-eden-research/eden
+01000000 00                                                payload: one byte, the question’s number
+
+200
+96000000                                                   length: 150 bytes follow
+00                                                         number of the reply
+0100000000000000                                           version (u64): 1
+1783e9ee…690b0b                                            hash ([32])
+06000000 04000000 476f616c …                               outline (list(string)): 6 headings, the first is Goal
+```
+
+The same in Python:
 
 ```python
 import struct, requests

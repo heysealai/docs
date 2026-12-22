@@ -45,7 +45,7 @@ Every op is signed by a member's own key.
 | `send { proposal }` | Retries a signed transaction that the external chain hasn’t accepted, for example after an insufficient funds error. |
 | `upgrade` | Anyone can migrate one page of stored records to the format required by the updated code. See [versions](/guides/versions). |
 
-Set `kind` to `transaction`, `members { members, threshold }` or `call_off { proposal }`. Once approved, a membership change takes effect by re-sharing the key with the new members and incrementing `epoch`. See rule 8 for the limits of re-sharing.
+Set `kind` to `transaction`, `members { members, threshold }` or `call_off { proposal }`. See [calling off a membership change](#call-off-a-membership-change). Once approved, a membership change takes effect by re-sharing the key with the new members and incrementing `epoch`. See rule 8 for the limits of re-sharing.
 
 A membership change keeps only a key the group already recorded. If the group had none, each member reports a key again after the change.
 
