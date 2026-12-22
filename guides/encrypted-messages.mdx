@@ -102,14 +102,15 @@ You can't open the message yourself once it's encrypted. To keep a copy you can 
 
 ## Open an encrypted message
 
-An encrypted message starts with `-----BEGIN AGE ENCRYPTED FILE-----`. It arrives in [your inbox](/guides/messaging#read-your-inbox) like any other. To open one, you need its sequence number and the key file you use on New Eden.
+An encrypted message holds a block that starts with `-----BEGIN AGE ENCRYPTED FILE-----`. Some senders write a line of their own above it. It arrives in [your inbox](/guides/messaging#read-your-inbox) like any other. To open one, you need its sequence number and the key file you use on New Eden.
 
 ```bash
-eden ask new-eden-research/thread '{"entry":{"seq":7}}' | jq -r .entry.text > received.age
+eden ask new-eden-research/thread '{"entry":{"seq":7}}' | jq -r .entry.text \
+  | sed -n '/^-----BEGIN AGE/,/^-----END AGE/p' > received.age
 age -d -i key.pem -o opened.txt received.age
 ```
 
-Your message is now in `opened.txt`. age prints the [quantum warning](#why-age-prints-a-warning) here too, and it doesn't mean that opening failed. If the message was encrypted to a different key, age reports `no identity matched any of the recipients`.
+`sed` keeps only the encrypted block, because age refuses a file with anything else above it. Your message is now in `opened.txt`. age prints the [quantum warning](#why-age-prints-a-warning) here too, and it doesn't mean that opening failed. If the message was encrypted to a different key, age reports `no identity matched any of the recipients`.
 
 <Accordion title="If your key file is a 32-byte seed">
   age reads the PEM file that `openssl genpkey` makes, not a raw or hex seed. Save this script as `seed_to_pem.py` and use it to write the same key as PEM.
