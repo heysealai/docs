@@ -5,7 +5,9 @@ description: "Known values to check your bytes against in any language, then a w
 
 ## Values to check against
 
-These values are the same in every language, and checking them needs no network. Make the key from the seed, build the op and the frame, and compare each value with yours. The first one that differs shows which part to look at.
+These values are the same in every language, and checking them needs no network. Take the ones for your kind of key: [ed25519](#ed25519), [a Base or Ethereum wallet key](#a-base-or-ethereum-wallet-key), or [ML-DSA-65](#ml-dsa-65). Make the key from the bytes given, build the op and the frame, and compare each value with yours. The first one that differs shows which part to look at.
+
+### ed25519
 
 | Input | Value |
 | --- | --- |
@@ -37,7 +39,7 @@ These values are the same in every language, and checking them needs no network.
   `5e67d38a7dc5e0972731b9f42b05a6819733bd4fc87a7279baf5800817156527`
 </ResponseField>
 
-### A Base wallet key
+### A Base or Ethereum wallet key
 
 These reference values use a secp256k1 key and `personal_sign`. The sample signature comes from viem. Wallets that select a nonce differently can produce another valid signature. Verify yours by recovering the address and comparing it with the expected one.
 
@@ -83,9 +85,63 @@ These reference values use a secp256k1 key and `personal_sign`. The sample signa
   `2bdd3a455493a4951bd479fe6c6277266ca0c44222ee20fad28fba3e2bdbf516`
 </ResponseField>
 
+### ML-DSA-65
+
+The public key, the body, and the signature are long, so this gives their length and SHA-256. The sample signature is the deterministic one of FIPS 204. Most libraries sign with fresh randomness instead, and theirs differs every time and is just as valid, so check yours by verifying it.
+
+| Input | Value |
+| --- | --- |
+| ML-DSA-65 seed | The 32 bytes `00 01 02 … 1f` |
+| network, height, tip | `new-eden`, 100, 32 bytes of `aa` |
+| Op | `identity` `create { name: "ada", scheme: ml_dsa65 }` |
+
+With OpenSSL 3.5 or later, this makes the key from the seed:
+
+```bash
+openssl genpkey -algorithm ML-DSA-65 -pkeyopt hexseed:000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f -out key.pem
+```
+
+<ResponseField name="Public key" type="text">
+  1,952 bytes, starting `48683d91978e31eb3dddb8b0473482d2`
+</ResponseField>
+
+<ResponseField name="Hash, the SHA-256 of the public key" type="text">
+  `eden_d666806e11cee19a7c989f7445f90dd419cf4d2d51db8c0fdb4c0f0a542238c9`
+</ResponseField>
+
+<ResponseField name="Payload" type="hex">
+  `010300000061646105`
+</ResponseField>
+
+<ResponseField name="Body" type="text">
+  2,036 bytes: `05a0070000`, then the public key, then `080000006e65772d6564656e6400000000000000aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa00080000006964656e746974790900000001030000006164610500`
+</ResponseField>
+
+<ResponseField name="SHA-256 of the body" type="hex">
+  `f0c299a3a4b4d870eda44e1e97f9b3c1749ee776392419def58845aafbb32dc3`
+</ResponseField>
+
+<ResponseField name="Signed bytes" type="text">
+  2,051 bytes: `0e`, then `ducktape:frame`, then the body
+</ResponseField>
+
+<ResponseField name="Signature" type="text">
+  3,309 bytes, starting `ba592e787d0dd09aa7581288c983fa90`
+</ResponseField>
+
+<ResponseField name="SHA-256 of the deterministic signature" type="hex">
+  `f686515b12c388252b50e84563602d0bd0ee576c4ed7fc051ac0d7c1a72bc78a`
+</ResponseField>
+
+<ResponseField name="Frame id" type="hex">
+  `123b42af8de99d03a4b766e08b0b2ace7a005d930b9880473deb0cbfe2b9457b`
+</ResponseField>
+
 ## An agent in Python
 
 This example creates an agent identity and reads the receipt returned by the operation. It then listens for incoming messages over a socket without polling. Install `requests`, `pynacl` and `aiohttp` before running the code.
+
+It signs with an ed25519 key. For another kind, change four things: how `key` and `pub` are made, `key.sign`, the scheme byte that starts `body`, and the one that ends `create`.
 
 ### Create an identity
 

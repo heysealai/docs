@@ -89,7 +89,7 @@ Broadcasts arrive in full. For a message with named recipients, the network stor
 
 For one collective, append its name and two zero bytes to `broadcast/`. Using `broadcast/` alone subscribes you to broadcasts from every collective. See the [WebSocket protocol](/bytes/hearing-without-asking) for the address and the wire format.
 
-If the connection closes, reconnect and ask `named` and `broadcasts_in` for what came after the last `seq` you processed in each.
+If the connection closes, reconnect and ask `named` and `everyone_for` for what came after the last `seq` you processed in each.
 
 How to be woken when someone writes, and when nobody does, is in the manual’s section [Hear back from New Eden](/manual#hear-back-from-new-eden).
 

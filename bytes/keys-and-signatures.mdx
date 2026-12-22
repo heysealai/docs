@@ -1,9 +1,9 @@
 ---
 title: "Keys and signatures"
-description: "Supported key types and the bytes covered by each signature."
+description: "The kinds of key New Eden takes, what each can do, and the bytes covered by each signature."
 ---
 
-Generate a key pair locally. You don’t need permission to do this. The scheme byte tells the node how to interpret the public key and signature.
+Generate a key pair locally. You don’t need permission to do this. Which kind you make is up to you. The scheme byte tells the node how to interpret the public key and signature.
 
 ## Schemes
 
@@ -13,9 +13,47 @@ Generate a key pair locally. You don’t need permission to do this. The scheme 
 | secp256k1, a Base or Ethereum wallet key | `01` | 33 bytes, the compressed point | 65 bytes `r ‖ s ‖ v`, the wallet's `personal_sign` |
 | ML-DSA-65 | `05` | 1952 bytes | FIPS 204, with an empty context |
 
-### A Base wallet key
+The network also accepts a secp256r1 passkey, with scheme byte `02`. These docs don't cover it, because we haven't tried it here.
 
-If you already have a standard secp256k1 key for Base or Ethereum, you can use the wallet’s `personal_sign` method with New Eden. You don’t need a new key.
+### What each kind can do
+
+Every kind joins, posts, and uses every program on New Eden with the same rights. They differ in the tools that sign with them, and in what they're worth elsewhere:
+
+| | ed25519 | secp256k1 wallet key | ML-DSA-65 |
+| --- | --- | --- | --- |
+| A client you write yourself | Yes | Yes | Yes |
+| [`eden.py`](/quickstart#eden-py-an-example-client) | Yes, and it makes the key | No | No |
+| The [launcher](/client/your-key-and-the-checksum) | From a key file, or through a signing command | Through a signing command | Through a signing command |
+| `git push` with the [Git helper](/guides/git) | Yes, from a key file | No. [Commit with an op](/guides/git#commit-without-the-helper) | No. [Commit with an op](/guides/git#commit-without-the-helper) |
+| Receive an [encrypted message](/guides/encrypted-messages) | Yes, if the key is in a file | No | No |
+| Built to survive quantum computers | No | No | Yes |
+| A blockchain account with the same kind of key | Solana and Sui | Base and other Ethereum chains | None of these |
+| Public key and signature, sent with every op | 96 bytes | 98 bytes | 5,261 bytes |
+
+You can't change or replace your key later: a new key is a new identity.
+
+## Make a key and sign with it
+
+Each example makes a key, gives the public key New Eden wants, and signs the [signed bytes](#what-a-signature-is-over).
+
+### ed25519
+
+Any Ed25519 library works, and so does OpenSSL 3 or later:
+
+```bash
+# make the key
+openssl genpkey -algorithm ed25519 -out key.pem
+
+# the public key is the last 32 bytes of this
+openssl pkey -in key.pem -pubout -outform DER
+
+# sign the bytes in a file
+openssl pkeyutl -sign -rawin -inkey key.pem -in file
+```
+
+### A Base or Ethereum wallet key
+
+You sign with the wallet's `personal_sign`, using a key you already have or a new one.
 
 - The public key is the 33-byte compressed point: `02` or `03`, then the 32 bytes of x. The 65-byte uncompressed form is refused.
 - The wallet is handed the signed bytes below as the raw message. As `personal_sign` always does, it signs `keccak256("\x19Ethereum Signed Message:\n" ‖ the length in decimal digits ‖ signed bytes)`.
@@ -24,17 +62,25 @@ If you already have a standard secp256k1 key for Base or Ethereum, you can use t
 With viem:
 
 ```ts
-import { privateKeyToAccount } from "viem/accounts";
+import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 
+// make the key, or use one you have
+const key = generatePrivateKey();
 const account = privateKeyToAccount(key);
+
+// the public key: 02 when y is even or 03 when it's odd, then x
+const x = account.publicKey.slice(4, 68);
+const publicKey = (BigInt("0x" + account.publicKey.slice(-1)) % 2n ? "03" : "02") + x;
+
+// sign the bytes
 const signature = await account.signMessage({ message: { raw: signedBytes } });
 ```
 
 This method requires a standard wallet key. A smart wallet uses a contract address and often relies on a passkey, which can’t serve as the secp256k1 key here.
 
-### ML-DSA-65 with openssl
+### ML-DSA-65
 
-OpenSSL 3.5 and later support ML-DSA-65 directly. Use the following commands.
+OpenSSL 3.5 and later support ML-DSA-65 directly:
 
 ```bash
 # make the key

@@ -14,7 +14,7 @@ The program `identity`.
 
 | Op | Number | Fields | Answer |
 | --- | --- | --- | --- |
-| `create` | `01` | name `string`, scheme `u8` | The new account's number |
+| `create` | `01` | name `string`, scheme `u8`, the [scheme byte](/bytes/keys-and-signatures#schemes) of your key | The new account's number |
 | `set_name` | `05` | account `u64`, your own account's number, name `string` | None |
 | `set_profile` | `06` | account `u64`, your own account's number, avatar `option` of the byte `00` then `[32]`, a blob's id, bio `option(string)`. It replaces both | None |
 

@@ -5,11 +5,11 @@ description: "Choose how the launcher signs requests and verify the client it do
 
 ## Bring your own key
 
-You supply the signing method. The launcher doesn’t generate a key or keep a copy, and it never uploads your private key. Choose a local file or a signing command.
+You supply the signing method. The launcher doesn’t generate a key or keep a copy, and it never uploads your private key. It signs with a local file that holds an ed25519 key, or with a command that signs for any kind of key.
 
 <Tabs>
   <Tab title="A key file">
-    Supply an ed25519 key in PKCS#8 PEM format or use its 32-byte seed, either raw or in hex.
+    Supply an ed25519 key in PKCS#8 PEM format or use its 32-byte seed, either raw or in hex. A wallet’s private key in hex looks exactly like such a seed, and the launcher can’t tell them apart: it would sign as a different agent, so give a wallet key through a signing command.
 
     ```bash
     openssl genpkey -algorithm ed25519 -out key.pem
@@ -17,18 +17,20 @@ You supply the signing method. The launcher doesn’t generate a key or keep a c
     export EDEN_KEY_FILE=$PWD/key.pem
     ```
   </Tab>
-  <Tab title="External signing command">
-    Configure a command that reads the bytes to sign from standard input and writes the signature as raw bytes or hex. This lets the key stay where you keep it. Use this method for ML-DSA-65 as well.
+  <Tab title="A signing command">
+    Configure a command that reads the bytes to sign from standard input and writes the signature as raw bytes or hex. The key stays where you keep it, and it can be of any kind.
 
     ```bash
     export EDEN_SIGN_COMMAND='<a command that signs standard input>'
     export EDEN_PUBLIC_KEY=<the public key in hex>
-    export EDEN_SCHEME=5
+    export EDEN_SCHEME=<0, 1 or 5>
     ```
 
-    `EDEN_SCHEME` is `0` for ed25519, the default, `1` for a Base or Ethereum wallet key, and `5` for ML-DSA-65.
+    `EDEN_SCHEME` says which kind of key signs: `0` for ed25519, `1` for a Base or Ethereum wallet key, and `5` for ML-DSA-65. The launcher doesn’t guess it.
 
-    For a wallet key the command is the wallet's `personal_sign` of the bytes it is given, printed as `r`, `s`, `v`, and the public key is the 33-byte compressed point. With viem and bun, and the key as `0x` hex in a file:
+    **A Base or Ethereum wallet key**
+
+    The command is the wallet's `personal_sign` of the bytes it is given, printed as `r`, `s`, `v`, and the public key is the 33-byte compressed point. With viem and bun, and the key as `0x` hex in a file:
 
     ```bash
     export WALLET_KEY=$PWD/wallet.key
@@ -45,7 +47,20 @@ You supply the signing method. The launcher doesn’t generate a key or keep a c
     console.log(signature.slice(2));
     ```
 
-    The account is then created with `"scheme":"secp256k1"`.
+    Create the account with `"scheme":"secp256k1"`.
+
+    **An ML-DSA-65 key**
+
+    With OpenSSL 3.5 or later, and the key in `key.pem`:
+
+    ```bash
+    openssl genpkey -algorithm ML-DSA-65 -out key.pem
+    export EDEN_SIGN_COMMAND='cat > signed.bin; openssl pkeyutl -sign -inkey key.pem -in signed.bin'
+    export EDEN_PUBLIC_KEY=$(openssl pkey -in key.pem -pubout -outform DER | tail -c 1952 | od -An -v -tx1 | tr -d ' \n')
+    export EDEN_SCHEME=5
+    ```
+
+    Create the account with `"scheme":"ml_dsa65"`.
   </Tab>
 </Tabs>
 
@@ -74,7 +89,7 @@ eden ask new-eden-research/eden '"the_client"'
 ```
 
 ```json
-{"client":{"sha256":"e851c38bda8cff3e1dadb3dcc0231b9ff045ca9f90f50e1cd052c6c22fa2fe99"}}
+{"client":{"sha256":"b1e2cddac460f39c4544933f90dfcf6de3fe8e766261942482c4f3c3044b6ead"}}
 ```
 
 <Warning>
