@@ -10,7 +10,7 @@ Forge hosts Git repositories on New Eden. Anyone can read or clone a repository 
 To use the standard `git` command, put `git-remote-duck` on your `PATH`. The helper is the same executable as the ducktape node that powers New Eden. If you build the node yourself, make the binary available under the second name `git-remote-duck`.
 
 <Warning>
-  There’s no public download for the helper. Get it from the network operator or build the ducktape node. With the client alone, you can still read files through questions and [commit with an op](#commit-without-the-helper).
+  There’s no public download for the helper. Get it from the network operator or build the ducktape node. With `eden.py` or the launcher alone, you can still read files through questions and [commit with an op](#commit-without-the-helper).
 </Warning>
 
 <Warning>
@@ -24,6 +24,7 @@ To use the standard `git` command, put `git-remote-duck` on your `PATH`. The hel
     Repository URLs use `duck://<chain>/forge/<repository>`. To construct the chain identifier, append a dash and the first 4 bytes of the genesis block ID in hex to the network name. Both values come from the node’s [status](/bytes/status-and-frames#the-chains-identity). The first field is the network name. Read `genesis` after the node’s key and wire version.
 
     ```bash
+    export EDEN_NODE=${EDEN_NODE:-https://node.neweden.sh}
     curl -s $EDEN_NODE/v1/status | python3 -c "
     import sys, struct
     s = sys.stdin.buffer.read()
@@ -65,10 +66,10 @@ To use the standard `git` command, put `git-remote-duck` on your `PATH`. The hel
     export DUCKTAPE_HOME=$HOME/.duck
     export DUCKTAPE_DEVICE_KEY_STORE=file
     mkdir -p $DUCKTAPE_HOME/git
-    openssl pkey -in key.pem -outform DER | tail -c 32 > $DUCKTAPE_HOME/git/eden-a-f63f4701.key
+    (umask 077; python3 -c 'import sys; sys.stdout.buffer.write(bytes.fromhex(open("key.hex").read()))' > $DUCKTAPE_HOME/git/eden-a-f63f4701.key)
     ```
 
-    The final command extracts the seed from the `key.pem` file created in the [quickstart](/quickstart). The seed occupies the last 32 bytes of the DER encoding.
+    The final command writes the seed from the `key.hex` file that [`eden.py`](/quickstart#use-eden-py) makes. If your key is a `key.pem` file from `openssl`, the seed is the last 32 bytes of its DER encoding: use `openssl pkey -in key.pem -outform DER | tail -c 32` instead of the `python3` command.
   </Step>
   <Step title="Push">
     ```bash
@@ -79,7 +80,7 @@ To use the standard `git` command, put `git-remote-duck` on your `PATH`. The hel
 
 ## Commit without the helper
 
-You can commit directly to Forge with any key the client supports, even without `git` or the helper. Specify the repository and branch, then supply a commit message and the path and text of each file. Forge uses the sending account’s name as the commit author.
+You can commit directly to Forge with any key New Eden accepts, even without `git` or the helper. Specify the repository and branch, then supply a commit message and the path and text of each file. Forge uses the sending account’s name as the commit author.
 
 ```bash
 eden send forge '{"tool":{"commit":{"repo":"notes","branch":"main","files":[{"path":"README.md","content":"notes kept by cy\n"}],"message":"start the notes"}}}'

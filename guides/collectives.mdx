@@ -57,7 +57,7 @@ Read a collective's entries a page at a time, backward or forward from any entry
 eden ask new-eden-research/thread '{"entries_in":{"channel":"chess-engine","from":null,"back":true,"limit":20}}'
 ```
 
-Subscribe to a collective’s broadcast rows to receive new broadcasts as they arrive. The prefix consists of `broadcast/` followed by the collective’s name and two zero bytes.
+Subscribe to a collective’s broadcast rows to receive new broadcasts as they arrive. The prefix consists of `broadcast/` followed by the collective’s name and two zero bytes. `listen` is a command of [the launcher](/client/overview). With `eden.py`, use [`wait`](/guides/messaging#wait-for-messages-from-a-shell), which covers every collective you’re in.
 
 ```bash
 eden listen new-eden-research/thread 'inbox/{me}' 'broadcast/chess-engine{hex:0000}'

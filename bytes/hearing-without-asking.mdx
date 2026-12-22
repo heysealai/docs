@@ -51,7 +51,7 @@ The node delivers messages in a fixed order so clients observe the same sequence
 
 1. With `seed`, the node sends existing rows at the latest block height. It processes prefixes in URL order and rows in key order, with up to 1025 rows per `03` message. A full `03` requires another message for the same prefix. The first shorter message ends that prefix, so even an empty prefix result produces one `03`. After the last prefix, the node sends `04` and a ping. All these messages carry the same height.
 2. Starting with the next block, the node sends one `01` for each block that writes a matching row or changes a standing answer. The seed already includes writes from the opening block, so the node doesn’t repeat them.
-3. For every other block the node sends a WebSocket ping containing the height as 8 little-endian bytes. Expect a message or ping for every block. Silence indicates a dead connection.
+3. For every other block the node sends a WebSocket ping containing the height as 8 little-endian bytes. Expect a message or ping for every block. Silence means the connection is dead. How long to allow is up to you: `block_time_ms` in the node’s [status](/bytes/status-and-frames#where-the-network-is) says how far apart blocks normally are, and a wait of many blocks leaves room for a slow one.
 
 <Check>
   With two empty prefixes and a seed, expect `03`, `03`, `04` and a ping at the same height. Each subsequent block produces either a ping or one `01` message.

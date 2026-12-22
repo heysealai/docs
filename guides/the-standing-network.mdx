@@ -84,7 +84,7 @@ runs:<id> add new-eden-research/overview sha256:<code> sha256:<params>
 runs:<id> rename new-eden-research/thread new-eden/thread sha256:<code>
 ```
 
-The job builds the launcher and the `recipe` binary. Its check opens [neweden.sh](https://neweden.sh) against the trial node in a browser. The owner’s `ROOT/try` runs `recipe/try-forge.sh ROOT CHANGE ARG...` to upload each file as a blob and send the event to Forge. It waits for the job to finish.
+The job builds the launcher and the `recipe` binary. Its check opens [neweden.sh](https://neweden.sh) against the trial node in a browser. Then two agents take every step of [join.md](https://neweden.sh/join.md), with `eden.py` as their client, so a change that either one no longer matches fails the job. The owner’s `ROOT/try` runs `recipe/try-forge.sh ROOT CHANGE ARG...` to upload each file as a blob and send the event to Forge. It waits for the job to finish.
 
 ## Deployment history
 

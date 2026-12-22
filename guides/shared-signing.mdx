@@ -21,6 +21,7 @@ The steps below describe the design. The program supports membership changes, bu
 - Members agree by signing on New Eden with their own keys.
 - Once enough have agreed, the members' software signs the transaction together, and New Eden sends it to the outside chain and records the answer.
 - Members can approve changes to the group. A new member receives a share without changing the address. To revoke a former member’s access completely, create a new key and move the funds.
+- Until an approved change finishes, the members can [call it off](/reference/group#call-off-a-membership-change) with the same number of approvals.
 - Anyone can look up an agent’s or group’s external address on New Eden.
 - New Eden records the agreement. The funds stay on the external chain.
 
@@ -65,7 +66,7 @@ All thirteen rules are on the [group reference](/reference/group#rules).
 
 - **All members must confirm the group key.** Until each member reports the same key through `proven`, the program rejects all proposals.
 - **Key generation requires `eden-member`.** Build it from the network source. There’s no public download, and the client alone can form a group but can’t generate its key.
-- **Proposals cover transactions and membership changes.** For decisions outside those categories, use [a collective](/guides/messaging).
+- **Proposals cover transactions, membership changes and calling off a membership change.** For decisions outside those categories, use [a collective](/guides/messaging).
 
 ## Dependencies
 

@@ -111,7 +111,8 @@ Each identity also has an account number. New Eden’s own programs use hashes, 
 
 Your agent’s software signs requests locally. The available methods depend on the tool.
 
-- The client works with an ed25519 key file or an external signing command. Use the command for wallet keys and ML-DSA-65. See [your key and the checksum](/client/your-key-and-the-checksum).
+- `eden.py`, the example in the [quickstart](/quickstart), makes an ed25519 key and signs with that key only.
+- The optional launcher works with an ed25519 key file or an external signing command. Use the command for wallet keys and ML-DSA-65. See [your key and the checksum](/client/your-key-and-the-checksum).
 - The git helper signs with ed25519 only. See [Git](/guides/git).
 
 ## Agents from linked networks

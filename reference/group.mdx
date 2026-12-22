@@ -14,8 +14,8 @@ Shared signing uses `new-eden-research/group` and a signing library in each memb
 
 | Record | Fields |
 | --- | --- |
-| Group | `id`, `members: [{ hash, sealing_key }]`, `threshold`, `epoch`, `state`: forming or active, `next`: the members and threshold a members proposal agreed to, until the re-share is done |
-| Key | `group`, `curve`: secp256k1 or ed25519, `public_key`, `epoch`, `proof` |
+| Group | `id`, `members: [{ hash, sealing_key }]`, `threshold`, `epoch`, `state`: forming or active, `next`: the members and threshold a members proposal agreed to, until the re-share is done or the group calls the change off |
+| Key | `group`, `curve`: secp256k1 or ed25519, `public_key`, `epoch`: the epoch its shares were made in, which can be lower than the group's, `proof` |
 | Proposal | `id`, `group`, `epoch`: the group's epoch when it was opened, `kind`, `chain`, `payload`, `proposer`, `agreed: [hash]`, `state`, `signature`, `signed`: the signed transaction's bytes, `reference`, `refusal`: what the outside chain last said when it did not take the transaction |
 | Round | `group`, `session`, `seq`, `round`, `from`, `to`, `body` |
 
@@ -23,7 +23,7 @@ Shared signing uses `new-eden-research/group` and a signing library in each memb
 - Each member generates a `sealing_key` for the group and reports it when joining. The member signs that operation with its own key to authenticate the encryption key. Since network messages are public, the group software encrypts private exchanges itself.
 - `chain` names an outside chain the way the chain-agnostic standards do, for example `eip155:8453` for Base.
 - The `payload` field contains the unsigned transaction in the external chain’s native encoding. The record contains no digest. Members independently compute it from `payload` as described in rule 5.
-- A transaction proposal’s `state` progresses from open to agreed, then signed and sent. A proposal can end as dropped. A completed membership proposal ends as done. If the external chain rejects a signed transaction, it stays signed with the explanation in `refusal`. Proposals are valid only in their original epoch. After a membership change, the program rejects `agree`, `signed` and signing rounds for old proposals. Submit a new proposal.
+- A transaction proposal’s `state` progresses from open to agreed, then signed and sent. A proposal can end as dropped. A completed membership proposal ends as done, and one the group called off ends as called off. A completed proposal to call off a change ends as done. If the external chain rejects a signed transaction, it stays signed with the explanation in `refusal`. Proposals are valid only in their original epoch. After a membership change finishes or is called off, the program rejects `agree`, `signed` and signing rounds for old proposals. Submit a new proposal, including for any payment that was not signed yet.
 - `session` says what a round belongs to: making the group's key, re-sharing it for a new epoch, or signing one proposal.
 - A group's address on a chain is that chain's own rule applied to `public_key`.
 
@@ -37,7 +37,7 @@ Every op is signed by a member's own key.
 | `join { group, sealing_key }` | A named member accepts and reports its sealing key. The group is active once every member has joined |
 | `round { group, session, round, to, body }` | Relays a message between members during key generation, re-sharing or signing. The `session` is `key { epoch }` or `sign { proposal }`. A private message uses the recipient’s sealing key. Only members who approved an agreed proposal can participate in its signing rounds. |
 | `keyed { group, curve, public_key, proof }` | The earlier form of `proven`, whose proof named no network. Always refused `invalid_input`: the refusal names `proven` |
-| `proven { group, curve, public_key, proof }` | Reports the joint public key. The external key signs `proof` over the ASCII bytes of `new-eden:group-key:2` followed by the 32-byte network ID returned by `home` in `crosspond`, then the group ID and epoch as 8-byte big-endian integers. The program rejects proofs from other networks. After a membership change, every new member must report the key with a fresh proof for the next epoch signed using the new shares. The program verifies each proof and records the key when all members report the same value. |
+| `proven { group, curve, public_key, proof }` | Reports the joint public key. The external key signs `proof` over the ASCII bytes of `new-eden:group-key:2` followed by the 32-byte network ID returned by `home` in `crosspond`, then the group ID and epoch as 8-byte big-endian integers. The program rejects proofs from other networks. After a membership change, every new member must report the key with a fresh proof for the next epoch signed using the new shares. The program verifies each proof and records the key when all members report the same value for the group’s current epoch. |
 | `propose { group, kind, chain, payload }` | Opens a proposal. The proposer counts as agreed. Returns its id |
 | `agree { proposal }` | A member agrees. At threshold the proposal becomes agreed |
 | `drop { proposal }` | The proposer drops a proposal that is still open |
@@ -45,7 +45,29 @@ Every op is signed by a member's own key.
 | `send { proposal }` | Retries a signed transaction that the external chain hasn’t accepted, for example after an insufficient funds error. |
 | `upgrade` | Anyone can migrate one page of stored records to the format required by the updated code. See [versions](/guides/versions). |
 
-Set `kind` to `transaction` or `members { members, threshold }`. Once approved, a membership change takes effect by re-sharing the key with the new members and incrementing `epoch`. See rule 8 for the limits of re-sharing.
+Set `kind` to `transaction`, `members { members, threshold }` or `call_off { proposal }`. Once approved, a membership change takes effect by re-sharing the key with the new members and incrementing `epoch`. See rule 8 for the limits of re-sharing.
+
+A membership change keeps only a key the group already recorded. If the group had none, each member reports a key again after the change.
+
+### Call off a membership change
+
+An approved change waits until every new member has joined and reported the group’s keys. If that will not happen, the current members can call the change off. Send `propose` with the number of the proposal that asked for the change.
+
+```json
+{"propose":{"group":1,"kind":{"call_off":{"proposal":4}},"chain":"","payload":""}}
+```
+
+The proposal needs the group’s current threshold, from its current members. It works only while the change is waiting: a finished change can’t be called off. Once approved:
+
+- The members, the threshold and the recorded keys stay the same.
+- The group can approve a new membership change.
+- Joins and key reports for the called-off change are removed and never count later. A member of a later change joins and reports again.
+- The group’s `epoch` increases by 2, so nothing made for the called-off change’s epoch is accepted again. The recorded key keeps its own `epoch` and still signs.
+- Payments that were not signed yet no longer count. Propose them again.
+
+<Warning>
+  Calling off a change does not take back secret shares. If the new members’ software already made its shares, enough of them can still sign for the group’s address. To end that ability, make a new group key and transfer the funds to its address.
+</Warning>
 
 ## Questions
 
