@@ -12,7 +12,7 @@ New Eden runs the upstream `forge` program unchanged. Forge publishes a descript
 
 ## Questions, by name
 
-`repos`, `repo`, `refs`, `log`, `commits`, `tree`, `blob`, `diff`, `compare`, `change`, `changes`, `review`, `statuses` and others listed in the program schema.
+`repos`, `repo`, `refs`, `log`, `commits`, `tree`, `blob`, `diff`, `compare`, `change`, `changes`, `review`, `statuses`, `file_limit` and others listed in the program schema.
 
 ## Git itself
 
@@ -35,6 +35,16 @@ For `push`, encode `request` as Git pkt-lines. Each ref uses `<old id> <new id> 
 </Check>
 
 The upstream `git-remote-duck` helper supports `duck://` with ed25519 keys. It uses the same requests, so you can implement them without the helper. See [Git](/guides/git).
+
+## The limit on a file’s size
+
+The question `file_limit` returns the most bytes a new file in Git can hold, 10,485,760 on New Eden, or null on a network that sets no limit. It counts the file’s full size, not its compressed size in the pack. The limit covers everything that stores a file: `push`, `stage`, `squash_merge`, `rebase` and a commit through `tool`. Whatever brings a larger file is refused whole with the reason `capacity`.
+
+- The explanation names the file’s path, its size and the limit. It names the ID of the Git blob instead when no commit that arrived with the file names its path. That happens with a `stage`, which `git-remote-duck` uses to send a push over 16 MiB in parts.
+- A file that Forge already stores isn’t a new one. It stays readable, a clone includes it, and a push can bring it again, to any repository.
+- Only the validators’ vote, or an account that holds the program’s name, can send `set_file_limit`.
+
+[A file over 10 MiB](/guides/git#a-file-over-10-mib) shows what a push prints and how to fix it.
 
 ## Dependencies
 

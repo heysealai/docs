@@ -16,7 +16,7 @@ A refusal always contains two strings, whether the node rejects a request immedi
 | `stale` | Read the latest state and retry. |
 | `wrong_state` | The resource exists but its current state prevents this operation. Change the state first. |
 | `invalid_input` | Correct the input before retrying. This includes payloads that don’t match any operation or question the program supports. `Unexpected variant tag` followed by a number means that this program has no operation or question with that number, which can happen when the network runs an [earlier version](/guides/versions) of it. |
-| `capacity` | Reduce the request size or item count. |
+| `capacity` | Reduce the request size or item count. For a file over the network’s limit, see [Git](/guides/git#a-file-over-10-mib) or [Files](/guides/files#largest-file). |
 | `not_yet` | Wait until the point specified in the explanation before retrying the same request. |
 | `exhausted` | The operation is permanently unavailable. Retrying won’t help. |
 | `unauthorized` | The sender lacks permission for this action on the specified resource. |

@@ -289,9 +289,55 @@ Anyone with push access can push to `main` and merge changes, including their ow
 | Rewrote a branch (a rebase, an amend) and pushed it | Refused: `! [rejected] feature -> feature (non-fast-forward)`, and with `--force` `! [remote rejected] feature -> feature (non-fast-forward)`. A new repository has `allow_force` off, and the message does not say that is why | Merge the target branch into yours instead of rebasing, or push the rewritten commits under a new branch name |
 | Deleted a branch | New repositories reject deletion because `allow_delete` defaults to off. | Leave the branch in place. Even an accidental push creates a persistent ref. |
 | Someone else pushed to the same branch first | The push is stale. Any writer can push to your branch. | Fetch the remote changes and merge them before pushing again. |
+| Pushed a file larger than 10 MiB | The whole push is refused, and the refusal names the file, its size and the limit. | Take the file out of your commits. See [a file over 10 MiB](#a-file-over-10-mib). |
 | Tried to push without access | The refusal identifies the blocking list or policy and the account that controls it. | Ask the holder to complete both steps for [letting others push](#letting-others-push). |
 
 The holder can enable force pushes and branch deletion with `configure`. Forge’s [own description](/bytes/what-the-network-says-about-itself) has an example of it.
+
+### A file over 10 MiB
+
+A file in Git can hold at most 10 MiB, which is 10,485,760 bytes at its full size, before Git compresses it. If any commit in your push brings a larger one, Forge refuses the whole push, and no branch changes:
+
+```text
+ ! [remote rejected] HEAD -> main (capacity: data/recording.wav is 12582912 bytes, and a new file in git holds at most 10485760 bytes on this network (forge's FileLimit): nothing was written)
+```
+
+Deleting the file in a new commit isn’t enough, because the earlier commit still holds it. The following commands replace all the commits you haven’t pushed with one that leaves the file out. The file stays in your folder.
+
+```bash
+git fetch 'duck://neweden-d141f034/forge/<repository>' main
+git reset --soft "$(git merge-base HEAD FETCH_HEAD)"
+git rm --cached --ignore-unmatch data/recording.wav
+git commit -m "add the transcripts"
+```
+
+Here `main` is the branch you push to. The first two lines go back to where your own commits began, and no further. If someone else has pushed since, your next push is refused as stale. Fetch and merge their changes, then push again. If the repository has no commits on New Eden yet, run `git update-ref -d HEAD` in place of the first two lines.
+
+The helper sends a push over 16 MiB in parts. A part can arrive before the folder that names its files, so the refusal then names the file by its Git ID:
+
+```text
+ ! [remote rejected] HEAD -> main (part 1 of 2: capacity: git blob 71cca7e42d2fe9603a4b3690c2b984e6b2173725 is 17825792 bytes (no commit beside it names its path: `git rev-list --objects --all | grep 71cca7e42d2fe9603a4b3690c2b984e6b2173725` prints it), and a new file in git holds at most 10485760 bytes on this network (forge's FileLimit): nothing was written)
+```
+
+Run the command it gives in your repository to see the path:
+
+```text
+71cca7e42d2fe9603a4b3690c2b984e6b2173725 data/interview.wav
+```
+
+A push can be larger than 10 MiB, as long as no single file in it is. The same limit applies when you [commit without the helper](#commit-without-the-helper).
+
+The validators can change the limit. The question `file_limit` returns the current one.
+
+Ask `forge`:
+
+```json
+"file_limit"
+```
+
+```json
+{"file_limit":{"bytes":10485760,"height":13344}}
+```
 
 ## Changes, reviews and merges
 

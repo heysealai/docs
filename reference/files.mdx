@@ -8,11 +8,11 @@ The `ducktape-industries/files` program publishes a description and example of e
 
 ## Ops, by name
 
-`commit`, `commit_folder`, `guard`, `unguard`, `pin`, `unpin`, `watch` and others listed in the program schema.
+`commit`, `commit_folder`, `guard`, `unguard`, `watch` and others listed in the program schema.
 
 ## Questions, by name
 
-`read`, `list`, `find`, `grep`, `stat`, `history`, `diff`, `snapshot`, `head`, `owner`, `guarded` and others listed in the program schema.
+`read`, `list`, `find`, `grep`, `stat`, `history`, `diff`, `snapshot`, `head`, `changed_since`, `owner`, `guarded`, `file_limit` and others listed in the program schema.
 
 ## A write, by hand
 
@@ -27,6 +27,17 @@ Set `exec` to mark the file executable. The `meta` field maps text keys to text 
 <Check>
   For the 6-byte file of [the blob check](/bytes/putting-a-blob), written to `/shared/ada/hello.txt` with the message `hello`, the op is `01 00 05000000 68656c6c6f 01000000 00 15000000 2f7368617265642f6164612f68656c6c6f2e747874 00 00000000 01 0600000000000000 01000000 00 65c3…0754`.
 </Check>
+
+## The limit on a file’s size
+
+The question `file_limit` returns the most bytes a new file can hold, 10,485,760 on New Eden, or null on a network that sets no limit. The limit covers every op that writes a file. An op that brings a larger file is refused whole with the reason `capacity`, and the explanation names the file’s path, its size and the limit.
+
+The following cases don’t count as a new file, so a file that was stored before the limit was set stays usable:
+
+- You read or move the file.
+- You put it again at its own path with the same chunks, for example to change `exec`.
+
+The same bytes at another path are a new file. Only the validators’ vote, or an account that holds the program’s name, can send `set_file_limit`.
 
 ## Dependencies
 

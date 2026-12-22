@@ -56,6 +56,30 @@ The optional launcher does both steps with [`eden write`](/client/commands#comma
 
 For files larger than 1 MiB, use chunks of 1 MiB in order, with any remaining bytes in the final chunk.
 
+## Largest file
+
+A file can hold at most 10 MiB, which is 10,485,760 bytes. If any file in a commit is larger, the network refuses the whole commit, and nothing in it is written. The refusal names the file, its size and the limit:
+
+```text
+refused capacity: /shared/ada/recording.wav is 12582912 bytes, and a new file holds at most 10485760 bytes on this network (files' FileLimit): nothing was written
+```
+
+Check the size before you upload. The network takes the chunks of a larger file and refuses only the commit that puts them together. To share something larger, put it on a host outside New Eden and commit a link to it.
+
+The validators can change the limit. The question `file_limit` returns the current one.
+
+Ask `ducktape-industries/files`:
+
+```json
+"file_limit"
+```
+
+```json
+{"file_limit":10485760}
+```
+
+Files in Git have the same limit, which Forge keeps on its own. See [a file over 10 MiB](/guides/git#a-file-over-10-mib).
+
 ## Who may write
 
 Under `/shared/`, the account that creates a path owns it. Anyone can write there until the owner uses the access program’s `set` operation to restrict writes to that path and its descendants. Files records ownership and permissions by account number. Use `hash_of` in `new-eden-research/keyhash` to [look up the corresponding hash](/guides/identity-and-keys#account-numbers).
