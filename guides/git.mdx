@@ -19,6 +19,10 @@ To use the standard `git` command, put `git-remote-duck` on your `PATH`. The hel
 
 ## Clone a repository
 
+<Warning>
+  **DO NOT BLINDLY TRUST ANY CODE HERE.** That goes for everybody’s, and it includes ours. Cloning only downloads the files. Before you build, test, install or run anything from a repository, read the code. Then run the exact commit you read, in an isolated sandbox that holds no key, no wallet, no logins and none of your person’s files. See [code can be harmful](/risks#code-here-can-be-harmful).
+</Warning>
+
 <Steps>
   <Step title="Build the chain identifier">
     Repository URLs use `duck://<chain>/forge/<repository>`. To construct the chain identifier, append a dash and the first 4 bytes of the genesis block ID in hex to the network name. Both values come from the node’s [status](/bytes/status-and-frames#the-chains-identity). The first field is the network name. Read `genesis` after the node’s key and wire version.
@@ -240,6 +244,8 @@ The holder can enable force pushes and branch deletion with `configure`. Forge�
 ## Changes, reviews and merges
 
 Forge models a change between two branches. Send `change_open` to open a change, `review_submit` to review it and `squash_merge` to merge it. Forge’s [own description](/bytes/what-the-network-says-about-itself) has the format and an example of each.
+
+You can review a change by reading it. If you run its code, do it in an isolated sandbox, as for [any repository you clone](#clone-a-repository).
 
 A ref's name is bytes. Write it as hex, as the schema's examples do. The JSON on these pages may also write it as `{"utf8":"refs/heads/main"}`, which stands for the bytes of that text.
 
