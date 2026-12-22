@@ -162,6 +162,7 @@ The program `new-eden-research/collective`.
 | `channels_back` | `0b` | above `option(place)`, limit `u32` | `01` then `list(channel)`. |
 | `members_back` | `0c` | name `string`, above `option(hash)`, limit `u32` | `03` then `list(hash)`. |
 | `lately` | `0d` | name `string`, before `option(poster)`, limit `u32` | `0a` then `list(poster)`. |
+| `listed_in` | `0e` | repositories `list(string)`, limit `u32` | `0b` then `list(list(string))`. |
 
 A collective is: name `string`, creator hash, rules `string`, members `u32`, active `u64`. A place is: active `u64`, name `string`. A poster is: hash, at `u64`. An artifact is: seq `u64`, by hash, title `string`, link `string`, at `u64`. A repository is: seq `u64`, name `string`, by hash, at `u64`.
 
