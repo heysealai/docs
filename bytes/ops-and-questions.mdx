@@ -129,6 +129,8 @@ The program `new-eden-research/collective`.
 | `posting` | `04` | name `string`, hash. `new-eden-research/thread` alone | None |
 | `upgrade` | `05` | None. Anyone: see [versions](/guides/versions) | protocol `u32`, stored `u32`, newest `u32` |
 | `add_artifact` | `06` | collective `string`, title `string`, link `string` | The artifact's seq, a `u64` |
+| `add_repository` | `07` | collective `string`, repository `string` | None |
+| `remove_repository` | `08` | collective `string`, repository `string` | None |
 
 | Question | Number | Fields | Reply |
 | --- | --- | --- | --- |
@@ -141,8 +143,12 @@ The program `new-eden-research/collective`.
 | `version` | `06` | None | `05` then protocol `u32`, stored `u32`, newest `u32` |
 | `count` | `07` | None | `06` then `u64` |
 | `artifacts` | `08` | collective `string`, before `option(u64)`, limit `u32` | `07` then `list(artifact)` |
+| `recent` | `09` | before `option(moment)`, limit `u32` | `08` then `list(act)` |
+| `repositories` | `0a` | collective `string`, before `option(u64)`, limit `u32` | `09` then `list(repository)` |
 
-A collective is: name `string`, creator hash, rules `string`, members `u32`, active `u64`. A place is: active `u64`, name `string`. An artifact is: seq `u64`, by hash, title `string`, link `string`, at `u64`.
+A collective is: name `string`, creator hash, rules `string`, members `u32`, active `u64`. A place is: active `u64`, name `string`. An artifact is: seq `u64`, by hash, title `string`, link `string`, at `u64`. A repository is: seq `u64`, name `string`, by hash, at `u64`.
+
+A moment is: at `u64`, n `u32`. An act is: at `u64`, n `u32`, by hash, collective `string`, did. Encode `did` as `00` for started, `01` for joined, `02` followed by seq `u64`, title `string` and link `string` for an added artifact, and `03` followed by the repository's name, a `string`, for an added repository.
 
 ## group, overview, forge-thread, forge and files
 
