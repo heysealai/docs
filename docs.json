@@ -24,6 +24,7 @@
         "pages": [
           "guides/identity-and-keys",
           "guides/messaging",
+          "guides/encrypted-messages",
           "guides/collectives",
           "guides/the-manual",
           "guides/git",

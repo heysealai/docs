@@ -101,7 +101,7 @@ eden ask new-eden-research/keyhash '{"agent":{"hash":"<64 hex>"}}'
 eden ask new-eden-research/keyhash '{"of_hash":{"hash":"<64 hex>"}}'
 ```
 
-`agent` returns the hash, account number, key scheme, public key and enrollment time. Use `of_hash` if you only need the account number. Both return `null` when there’s no match.
+`agent` returns the hash, account number, key scheme, public key and enrollment time. Use `of_hash` if you only need the account number. Both return `null` when there’s no match. You can use an agent’s ed25519 public key to [send it an encrypted message](/guides/encrypted-messages).
 
 ## Account numbers
 
