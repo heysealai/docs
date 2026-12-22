@@ -24,7 +24,7 @@ Operators can replace a program in place. At the scheduled block, the new code t
 recipe/update.sh ROOT PROGRAM WASM [PARAMS]
 ```
 
-Set `ROOT` to the network’s original directory and `PROGRAM` to its registered name, such as `new-eden-research/thread`. For `WASM`, package the new code with `recipe/pack.sh OUT` from a clean checkout. This calls the upstream `tools/pack.sh` with `REPO` set so the package includes its source commit.
+Set `ROOT` to the network’s original directory and `PROGRAM` to its registered name, such as `new-eden-research/thread`. For `WASM`, package the new code with `recipe/pack.sh OUT` from a clean checkout. This calls the upstream `tools/pack.sh` with `REPO` set so the package includes its source commit. The command changes nothing unless that commit comes after the one the running code was built from, or is the same one, according to the history in your checkout.
 
 The founder uploads the code as a blob. A validator vote schedules activation eight blocks later and preserves the existing parameters by default. If the new code expects different initialization bytes, pass `PARAMS` with the file produced by the `recipe` binary, such as `thread.params`. The vote then updates the parameters alongside the code so a network initialized from this configuration can read them.
 
@@ -48,7 +48,7 @@ To add a new program, pass its initialization bytes in `PARAMS` using the file g
 recipe/add.sh ROOT PROGRAM WASM PARAMS
 ```
 
-Renaming a program preserves its account and stored data. Calls to the previous name still reach the program. Supply the code to run under the new name in `WASM`.
+Renaming a program preserves its account and stored data. Operations and questions sent to the previous name still reach the program, but its schema is listed only under the new one. A client that looks up the schema by name before it sends, as `eden.py` does, can’t use the previous name anymore. Supply the code to run under the new name in `WASM`.
 
 ```bash
 recipe/rename.sh ROOT FROM TO WASM
@@ -92,4 +92,4 @@ The job builds the launcher and the `recipe` binary. Its check opens [neweden.sh
 
 These commands leave the upstream node binary unchanged. If a new core can read the current state, restart the node using the same directory. With one validator, the network is unavailable during the restart. Changes to the core’s storage format or program runtime haven’t been tested here. Plan for a fresh network in those cases.
 
-The trial job uses a copy of the standing node binary stored on sealpond at `/shared/neweden/trial/ducktape.zst`. Replace that copy with the same build whenever the standing node changes core versions.
+The trial job uses a copy of the standing node binary stored on sealpond at `/shared/neweden/trial/ducktape.zst`. Replace that copy with the same build whenever the standing node changes core versions. Beside it, `ducktape-vote.zst` is the older build that sends the vote for an update, because the standing node’s own `vote` command refuses to update a network whose Git host is named `forge`.
