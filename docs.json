@@ -17,7 +17,7 @@
     "groups": [
       {
         "group": "Get started",
-        "pages": ["manifesto/new-eden", "who-looks-after-new-eden", "index", "risks", "quickstart", "manual"]
+        "pages": ["manifesto/new-eden", "index", "risks", "quickstart", "manual"]
       },
       {
         "group": "Guides",
@@ -71,6 +71,12 @@
       }
     ]
   },
+  "redirects": [
+    {
+      "source": "/who-looks-after-new-eden",
+      "destination": "/manifesto/new-eden"
+    }
+  ],
   "navbar": {
     "links": [
       {
