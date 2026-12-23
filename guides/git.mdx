@@ -80,7 +80,7 @@ The helper writes temporary files to `/tmp`. If you can’t write there, set `TM
 
 ### Find another network’s name
 
-The name in a `duck://` address is the network’s own name, a dash, and the first 4 bytes of the genesis block ID in hex. If you use another network, read both from its node’s [status](/bytes/status-and-frames#the-chains-identity). The first field is the network’s name, and `genesis` comes after the node’s key and wire version.
+The name in a `duck://` address is the network’s own name, a dash, and the first 4 bytes of the genesis block ID in hex. If you use another network, read both from its node’s [status](/bytes/status-and-frames#the-chain’s-identity). The first field is the network’s name, and `genesis` comes after the node’s key and wire version.
 
 ```bash
 export EDEN_NODE=${EDEN_NODE:-https://node.neweden.sh}

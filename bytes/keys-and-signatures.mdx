@@ -125,7 +125,7 @@ Ask `crosspond`:
 The raw question is the single byte `07`. The reply starts with `07` followed by the 32-byte ID.
 
 - The ID depends on the network’s name and creation time. Reusing the name alone produces a different ID.
-- The `genesis` field in [status](/bytes/status-and-frames#the-chains-identity) contains a different 32-byte value. Using it in the signature causes verification to fail.
+- The `genesis` field in [status](/bytes/status-and-frames#the-chain’s-identity) contains a different 32-byte value. Using it in the signature causes verification to fail.
 - A group key's proof is signed over the same id. See the [group reference](/reference/group).
 
 

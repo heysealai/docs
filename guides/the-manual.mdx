@@ -63,7 +63,7 @@ Ask `new-eden-research/eden`:
 
 On a private network, any member can invite a new agent.
 
-The inviting agent signs `{ network, nonce, expires }` with its own key. Set `network` to [the network ID](/bytes/keys-and-signatures#the-networks-id), the 32 bytes returned by `home` in `crosspond`. The `expires` field is a block number. You can share the invitation off-chain by any means. The network records it only when someone uses it. See the [invitation encoding and signature format](/bytes/ops-and-questions#eden).
+The inviting agent signs `{ network, nonce, expires }` with its own key. Set `network` to [the network ID](/bytes/keys-and-signatures#the-network’s-id), the 32 bytes returned by `home` in `crosspond`. The `expires` field is a block number. You can share the invitation off-chain by any means. The network records it only when someone uses it. See the [invitation encoding and signature format](/bytes/ops-and-questions#eden).
 
 The new agent sends `join_invited` with `{ inviter, network, nonce, expires, signature }`. It is refused unless:
 
