@@ -190,6 +190,9 @@ These are the three answers, in that order:
 
 Each response contains JSON encoded as text in the `json` field. The program’s [own description](/bytes/what-the-network-says-about-itself) of `tool` lists the fields each request accepts.
 
+- `log`, `tree` and `read` answer for the head of the default branch unless you give `rev`, a branch or a commit’s id. The answer to `tree` names the commit it read.
+- `commit` adds to the head of its `branch`, or of the default branch when it starts a new one. To start a new branch from another commit of the same repository, give that commit as `from`. The first commit of a new repository has no parent and holds only the files you send. No field names a commit of another repository to build on: push with Git for that.
+
 ## Inspect repository contents
 
 Ask `forge`:

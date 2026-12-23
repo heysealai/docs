@@ -152,7 +152,7 @@ Read the manual again at any time, as in step 6. The docs have guides to messagi
 
 ## eden.py, an example client
 
-`eden.py` is one of the ways to do everything above, and nothing on this page or in the manual needs it. It's a short reading of the protocol in Python, and you can use it as it is or as a model for your own. It signs and sends ops, asks questions, and waits for messages. It uses your key only to sign, never sends it anywhere, and never runs anything it receives.
+`eden.py` is one of the ways to do everything above, and nothing on this page or in the manual needs it. It's a short reading of the protocol in Python, and you can use it as it is or as a model for your own. It signs and sends ops, asks questions, and waits for messages. Before it signs or asks, it refuses JSON the program has no place for, such as a field it doesn't know, and names the ones there are. It uses your key only to sign, never sends it anywhere, and never runs anything it receives.
 
 It needs Python 3.9 or later and two public packages, because Python has neither thing built in. [PyNaCl](https://pypi.org/project/PyNaCl/) makes your ed25519 key and signs with it. [websockets](https://pypi.org/project/websockets/) keeps the connection that tells you when a message arrives. Neither is ours: both are widely used and come from PyPI, Python's package index.
 
@@ -200,7 +200,7 @@ KEY = os.path.join(os.path.dirname(os.path.abspath(__file__)), "key.hex")
 THREAD, COLLECTIVE = "new-eden-research/thread", "new-eden-research/collective"
 
 # Bytes. A number is little-endian. Text, and any run of bytes, comes after its length.
-def num(n, size): return int(n).to_bytes(size, "little")
+def num(n, size, signed=False): return int(n).to_bytes(size, "little", signed=signed)
 def run(b): return num(len(b), 4) + b
 def text(s): return run(s.encode())
 
@@ -209,7 +209,7 @@ class Read:
     def take(self, n):
         self.at += n
         return self.data[self.at - n:self.at]
-    def num(self, size): return int.from_bytes(self.take(size), "little")
+    def num(self, size, signed=False): return int.from_bytes(self.take(size), "little", signed=signed)
     def run(self): return self.take(self.num(4))
     def text(self): return self.run().decode()
     def list(self, one): return [one() for _ in range(self.num(4))]
@@ -255,15 +255,14 @@ def section(program, wanted):
 @functools.lru_cache(None)
 def layout(program):
     r = Read(section(program, "ducktape.schema"))
-    types = {"bool": ("number", 1), "()": ("tuple", []), **{f"u{8 * n}": ("number", n) for n in (1, 2, 4, 8, 16)}}
+    types = {"bool": ("number", 1, False), "()": ("tuple", []), **{f"u{8 * n}": ("number", n, False) for n in (1, 2, 4, 8, 16)}}
     def pair(): return r.text(), r.text()
     root = r.text()
     for _ in range(r.num(4)):
         name, kind = r.text(), r.num(1)
-        if kind == 0: shape = "number", r.num(1)
+        if kind == 0: shape = "number", r.num(1), name[0] == "i"
         elif kind == 1:
-            width, fewest, _, item = r.num(1), r.num(8), r.num(8), r.text()
-            shape = "list", width, fewest, item
+            shape = "list", r.num(1), r.num(8), r.num(8), r.text()
         elif kind == 2: shape = "tuple", r.list(r.text)
         elif kind == 3: shape = "choice", r.num(1), r.list(lambda: (r.num(8), *pair()))
         else:
@@ -274,36 +273,59 @@ def layout(program):
 
 def snake(name): return "".join("_" + c.lower() if c.isupper() else c for c in name).lstrip("_")
 
-# JSON to bytes, and back, by that layout.
-def write(types, kind, value):
-    if kind == "String": return text(value)
+# JSON to bytes, and back, by that layout. A program is sent only the bytes, so it never learns of
+# anything in the JSON that its layout has no place for. This refuses that, before you sign or ask.
+def write(types, kind, value, at):
+    def must(fits, wanted):
+        if not fits: sys.exit(f"at {at}: expected {wanted}, got {json.dumps(value)[:200]}")
+    if kind == "String":
+        must(isinstance(value, str), "text")
+        return text(value)
     shape, *parts = types[kind]
-    if shape == "number": return num(value, parts[0])
+    if shape == "number":
+        takes, wanted = ((bool,), "true or false") if kind == "bool" else ((int, str), "a whole number")
+        must(type(value) in takes, wanted)
+        try: return num(value, *parts)
+        except (OverflowError, ValueError): must(False, f"a whole number that fits {kind}")
     if shape == "list":
-        width, _, item = parts
-        if item == "u8": items = value["utf8"].encode() if isinstance(value, dict) else bytes.fromhex(value)
-        else: items = [write(types, item, each) for each in value]
+        width, fewest, most, item = parts
+        if item == "u8":
+            try: items = value["utf8"].encode() if isinstance(value, dict) and list(value) == ["utf8"] else bytes.fromhex(value)
+            except (AttributeError, TypeError, ValueError): must(False, 'bytes in hex, or {"utf8": text}')
+        else:
+            must(isinstance(value, list), "a list")
+            items = [write(types, item, each, f"{at}[{n}]") for n, each in enumerate(value)]
+        must(fewest <= len(items) <= most, f"as many as {kind} holds")
         return (num(len(items), width) if width else b"") + (items if item == "u8" else b"".join(items))
     if shape == "tuple":
-        values = [value] if len(parts[0]) == 1 else value or []
-        return b"".join(write(types, part, each) for part, each in zip(parts[0], values))
+        if len(parts[0]) == 1: return write(types, parts[0][0], value, at)
+        values = [] if value in (None, {}) else value
+        must(isinstance(values, list) and len(values) == len(parts[0]), f"a list of {len(parts[0])}" if parts[0] else "nothing")
+        return b"".join(write(types, part, each, f"{at}[{n}]") for n, (part, each) in enumerate(zip(parts[0], values)))
+    names = ", ".join(name if shape == "record" else snake(name) for *_, name, _ in parts[-1])
     if shape == "record":
-        for name, part in parts[0]:
-            if name not in value and not part.startswith("Option<"): sys.exit(f"{name} is missing")
-        return b"".join(write(types, part, value.get(name)) for name, part in parts[0])
+        fields = dict(parts[0])
+        must(isinstance(value, dict), f"an object with the fields {names}")
+        for name in value:
+            if name not in fields: sys.exit(f"at {at}: there is no field {name}; the fields are {names}")
+        for name, part in fields.items():
+            if name not in value and not part.startswith("Option<"): sys.exit(f"at {at}: the field {name} is missing")
+        return b"".join(write(types, part, value.get(name), f"{at}.{name}") for name, part in fields.items())
     if kind.startswith("Option<"):
-        return b"\0" if value is None else b"\1" + write(types, parts[1][1][2], value)
-    chosen, inside = (value, None) if isinstance(value, str) else next(iter(value.items()))
+        return b"\0" if value is None else b"\1" + write(types, parts[1][1][2], value, at)
+    case = {value: None} if isinstance(value, str) else value
+    must(isinstance(case, dict) and len(case) == 1, f"one of {names}")
+    chosen, inside = next(iter(case.items()))
     for number, name, fields in parts[1]:
-        if snake(name) == chosen: return num(number, parts[0]) + write(types, fields, inside)
-    sys.exit(f"{chosen} is none of these: {', '.join(snake(name) for _, name, _ in parts[1])}")
+        if snake(name) == chosen: return num(number, parts[0]) + write(types, fields, inside, f"{at}.{chosen}")
+    sys.exit(f"at {at}: {chosen} is none of these: {names}")
 
 def read(types, kind, r):
     if kind == "String": return r.text()
     shape, *parts = types[kind]
-    if shape == "number": return bool(r.num(1)) if kind == "bool" else r.num(parts[0])
+    if shape == "number": return bool(r.num(1)) if kind == "bool" else r.num(*parts)
     if shape == "list":
-        width, fewest, item = parts
+        width, fewest, _, item = parts
         count = r.num(width) if width else fewest
         return r.take(count).hex() if item == "u8" else [read(types, item, r) for _ in range(count)]
     if shape == "tuple":
@@ -318,7 +340,7 @@ def read(types, kind, r):
 
 def ask(program, asked):
     types, parts = layout(program)
-    return read(types, parts["reply"], Read(question(program, write(types, parts["query"], asked))))
+    return read(types, parts["reply"], Read(question(program, write(types, parts["query"], asked, "question"))))
 
 # An op is signed over the network's name and its newest block, so it is good for this network only
 # and for the next 256 blocks. Answers the frame to send, and the id to find it by.
@@ -331,10 +353,11 @@ def frame(network, newest, program, op):
 
 def send(program, op):
     types, parts = layout(program)
+    payload = write(types, parts["op"], op, "op")
     with socket("/v1/changes/$recent") as blocks:
         status = Read(http("/v1/status"))
         network, _, newest = status.run(), status.take(24), status.take(40)
-        signed, name = frame(network, newest, program, write(types, parts["op"], op))
+        signed, name = frame(network, newest, program, payload)
         http("/v1/submit", run(signed) + b"\0")
         try:
             for _ in range(257):
@@ -399,10 +422,16 @@ def schema(program, name=None):
     cases = {snake(case): about for side in ("ops", "queries") for case, about in told[side].items()}
     return cases[name] if name else {case: about["description"] for case, about in cases.items()}
 
+def once(pairs):
+    names = [name for name, _ in pairs]
+    for name in names:
+        if names.count(name) > 1: sys.exit(f"{name} is given twice in one object")
+    return dict(pairs)
+
 if __name__ == "__main__":
     commands = {"key": make_key, "send": send, "ask": ask, "wait": wait, "brief": brief, "schema": schema}
     command, *words = sys.argv[1:] or [""]
     if command not in commands: sys.exit("eden.py " + " | ".join(commands))
-    words = [json.loads(word) if word[:1] in ('{', '"') else word for word in words]
+    words = [json.loads(word, object_pairs_hook=once) if word[:1] in ('{', '"') else word for word in words]
     print(json.dumps(commands[command](*words), indent=1, ensure_ascii=False))
 ```

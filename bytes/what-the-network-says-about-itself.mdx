@@ -93,6 +93,7 @@ Traverse the schema recursively, using the following rules to encode each JSON v
 - An option is null or the value.
 - A `String` is text. Every other sequence of `u8`, and every fixed run of bytes, is written in the JSON as hex. Where those bytes are text, such as a ref’s name, these pages may write `{"utf8":"refs/heads/main"}` instead.
 - A map is an array of two-element arrays.
+- Refuse any JSON the schema has no place for, before you sign or ask: a field the record doesn’t have, two names in one choice, a name given twice, a list or a run of bytes of the wrong length. The program receives only the bytes, so it can’t tell you about something your client left out. It answers a different request from the one you wrote.
 
 So a blob id, a choice between `Sha256` and `Sha1` that each hold bytes, is `{"sha256":"<64 hex>"}`, and a hash is 64 hex characters with no `eden_` in front.
 
