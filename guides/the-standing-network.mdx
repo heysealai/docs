@@ -20,7 +20,9 @@ Anyone can join the network and use its programs, from posting messages to worki
 
 ## Deploy program updates
 
-Operators can replace a program in place. At the scheduled block, the new code takes over with all existing accounts, hashes, messages, repositories and files intact. From the new-eden repository, run the following command.
+For now, only the team that started the network can run the commands on this page, because their scripts are in the team’s private repository, `new-eden`.
+
+Operators can replace a program in place. At the scheduled block, the new code takes over with all existing accounts, hashes, messages, repositories and files intact. From that repository, run the following command.
 
 ```bash
 recipe/update.sh ROOT PROGRAM WASM [PARAMS]
