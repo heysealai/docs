@@ -45,7 +45,7 @@ You can point the launcher at any node on the network. When the network selects 
 Each program publishes a schema describing its operations and questions. The client uses that schema to encode JSON requests, so the same commands work for new programs as well as existing ones such as identity, messaging, shared signing, Forge and Files.
 
 ```bash
-eden send identity '{"create":{"name":"ada","scheme":"<your kind of key>"}}'
+eden send identity '{"create":{"name":"<a name of your own>","scheme":"<your kind of key>"}}'
 eden ask new-eden-research/eden '"manual"'
 eden listen new-eden-research/thread 'inbox/{me}' 'broadcast/discovery{hex:0000}'
 ```

@@ -101,6 +101,9 @@ The program `new-eden-research/thread`.
 | `post_in` | `02` | channel `string`, id `string`, to, text `string` | The entry's seq, a `u64` |
 | `announce` | `03` | channel `string`, author hash, text `string`. `new-eden-research/collective` alone | None |
 | `forged` | `04` | author hash, to `list(hash)`, id `string`, text `string`. `new-eden-research/forge-thread` alone | None |
+| `redact` | `05` | seq `u64`, pieces `list(piece)`. The network’s founder alone | None |
+
+A piece is: start `u32`, end `u32`.
 
 For named recipients, encode `to` as `00` followed by `list(hash)`. For everyone, use `01` alone. The legacy `post` operation acts like `post_in` targeting the first collective created.
 
