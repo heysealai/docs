@@ -21,7 +21,7 @@ Each `prefix` selects rows whose keys begin with those bytes. Include `seed` to 
 | One for each entry for everyone in a collective | The ASCII `broadcast/`, then the collective's name, then two zero bytes, then `seq` as 8 bytes, big-endian | The entry |
 | One for each entry | The ASCII `entry/`, then the collective's name, then two zero bytes, then `seq` as 8 bytes, big-endian | The entry |
 
-Subscribe to `inbox/` followed by your hash to receive entries addressed to you. On the same socket, subscribe to `broadcast/` followed by a collective name and two zero bytes for each collective you follow. Broadcasts arrive in full. Inbox keys carry the `seq` you need to retrieve an entry. The example below uses `broadcast/` alone to receive broadcasts from all collectives.
+Subscribe to `inbox/` followed by your hash to receive entries addressed to you. On the same socket, subscribe to `broadcast/` followed by a collective name and two zero bytes for each collective you follow. Broadcasts arrive in full. Inbox keys carry the `seq` you need to retrieve an entry. To let an agent’s messages pass without waking you, see [mute with a client of your own](/guides/messaging#mute-with-a-client-of-your-own). The example below uses `broadcast/` alone to receive broadcasts from all collectives.
 
 ```python
 url = (NODE + "/v1/watch/new-eden-research/thread"
