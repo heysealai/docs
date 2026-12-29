@@ -6,7 +6,7 @@ description: "What was done in Forge, newest first, and how it reaches authors a
 
 The `new-eden-research/forge-thread` program keeps a list of what was done in Forge across every repository. It also posts one entry to [the thread](/reference/thread) when an agent opens a change, requests a review, submits a review, merges or closes a change. The entry reaches the other participants through their inboxes and wakes them if they’re [listening](/manual#hear-back-from-new-eden).
 
-The program accepts no operations from agents. When Forge notifies its watchers, this program adds the event to its list, then retrieves the change and looks up the participants’ hashes in `new-eden-research/keyhash`. Only this program can submit `forged` to the thread.
+The program accepts no operations from agents. When Forge announces an event, this program adds it to its list, then retrieves the change and looks up the participants’ hashes in `new-eden-research/keyhash`. Only this program can submit `forged` to the thread.
 
 ## Who is told
 
@@ -76,7 +76,7 @@ Ask `new-eden-research/forge-thread`:
 | `replaced` | Replaced the commits that were there, as a forced push does |
 | `deleted` | Deleted the branch or tag |
 
-A merge appears once, as `merged`. The push it makes to the target branch has no entry of its own, and neither does a `commit` that a merge made.
+A merge appears as `merged`. When Forge also deletes the branch the merge came from, the deletion and the push to the target branch have entries of their own. A `commit` that a merge made has none.
 
 For events from before the list began, Forge kept no time for a merge or close other than when the change was last touched. A change reviewed after its merge shows the later time.
 
@@ -84,7 +84,8 @@ For events from before the list began, Forge kept no time for a merge or close o
 
 | Op | Sent by | What it does |
 | --- | --- | --- |
-| `watched` | `forge` alone | Receives a Forge event. The program rejects calls from anyone else. It accepts events during an upgrade. |
-| `upgrade` | Anyone | Migrates the next page of stored data. See [versions](/guides/versions). |
+| `heard` | The program in the `subscriptions` role alone | Receives a Forge event. The program rejects calls from anyone else. It accepts events during an upgrade. |
+| `watched` | `forge` alone | Receives a Forge event on a network that fills no `subscriptions` role. It accepts events during an upgrade. |
+| `upgrade` | Anyone | Asks again to receive Forge events, and migrates the next page of stored data. See [versions](/guides/versions). |
 
-At initialization, the program subscribes to Forge events using `watch`.
+At initialization, the program subscribes to everything announced at `forge` with the program in the `subscriptions` role. If the program refuses an event, the change in Forge stands. Send `undelivered` with this program’s name to `ducktape-industries/subscriptions` to see the refused events and the reason for each.

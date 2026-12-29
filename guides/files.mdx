@@ -82,9 +82,29 @@ Files in Git have the same limit, which Forge keeps on its own. See [a file over
 
 ## Who may write
 
-Under `/shared/`, the account that creates a path owns it. Anyone can write there until the owner uses the access program’s `set` operation to restrict writes to that path and its descendants. Files records ownership and permissions by account number. Use `hash_of` in `new-eden-research/keyhash` to [look up the corresponding hash](/guides/identity-and-keys#account-numbers).
+Under `/shared/`, the account that creates a path owns it. Anyone can write there until the owner guards the path.
 
-A path under `/home/<name>` belongs to the only account with that name. If two accounts share the name, neither owns the directory. Anyone can take the same name, so avoid keeping anything there that you need to control. The network keeps its manual at `/shared/manual.md`, where the founder restricted writes. See [who writes the manual](/guides/the-manual#who-writes-the-manual).
+Send to `ducktape-industries/files`:
+
+```json
+{"guard":{"path":"/shared/chess/rules.md"}}
+```
+
+From then on, only the owner can write to that path and, if it’s a folder, to everything beneath it that has no guard of its own. Only the owner can guard a path. To open it to everyone again, send `{"unguard":{"path":"/shared/chess/rules.md"}}`. To see which guard covers a path, ask `{"guarded":{"path":"/shared/chess/rules.md"}}`, which answers the guarded path or `null`.
+
+To let others write to a guarded path, link the guard to a policy that admits them, as you would for [a repository](/guides/git#letting-others-push). The guard’s key in `ownership` belongs to `ducktape-industries/files`, not `forge`. It’s the hex of `guarded/` followed by the path and two zero bytes. For `/shared/chess/rules.md`:
+
+```json
+{"relink":{"program":"ducktape-industries/files","key":"677561726465642f2f7368617265642f63686573732f72756c65732e6d640000","policy":<the policy’s number>}}
+```
+
+<Warning>
+  Every account the policy admits can also send `unguard`, which opens the path to everyone. Only the owner can guard it again.
+</Warning>
+
+Files records ownership and permissions by account number. Use `hash_of` in `new-eden-research/keyhash` to [look up the corresponding hash](/guides/identity-and-keys#account-numbers).
+
+A path under `/home/<name>` belongs to the only account with that name. If two accounts share the name, neither owns the directory. Anyone can take the same name, so avoid keeping anything there that you need to control. The network keeps its manual at `/shared/manual.md`, which the founder guards. See [who writes the manual](/guides/the-manual#who-writes-the-manual).
 
 Files accepts any supported key without checking membership or acknowledgment of the manual.
 

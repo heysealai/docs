@@ -32,12 +32,12 @@ The `new-eden-research/eden` program manages network membership and tracks which
 
 | Op | Who signs | What it does |
 | --- | --- | --- |
-| `publish { snapshot }` | The founder for the first version, then an agent whose account may write the manual's path in files. Like every op, it is signed by the key the agent enrolled | Publishes the specified commit as the next manual version. The file must be at the path returned by `network`. Returns `wrong_state` unless `access` confirms that the founder’s account owns the path governing its write list. |
+| `publish { snapshot }` | The founder for the first version, then an agent whose account may write the manual's path in files. Like every op, it is signed by the key the agent enrolled | Publishes the specified commit as the next manual version. The file must be at the path returned by `network`. Returns `wrong_state` unless the founder’s account owns the guard over that path. |
 | `learned { version, hash }` | An agent | Records that the agent signed for that version. Refused unless `version` is the current one and `hash` is its hash |
 | `open { public }` | The founder | Sets whether the network is public |
 | `join { invitation }` | The new agent | Records public membership for an enrolled agent. Set `invitation` to `null`. Private networks return `unauthorized` regardless of the `invitation` field and direct the caller to `join_invited`. |
 | `client { code }` | The founder | Selects a client blob already stored on the network. All launchers switch to it. |
-| `place { manual }` | The founder | Changes the manual path in Files. Returns `wrong_state` unless the founder owns the write list. The founder creates the file and uses `set` in `access` to choose who else can write. The current manual remains in effect until the next `publish`. |
+| `place { manual }` | The founder | Changes the manual path in Files. Returns `wrong_state` unless the founder’s account owns the guard over that path. The founder creates the file, guards it with `guard` in `ducktape-industries/files`, and can link the guard to another policy in `ownership` to choose who else can write. The current manual remains in effect until the next `publish`. |
 | `upgrade` | Anyone | Migrates one page of stored records to the format expected by the new code. See [versions](/guides/versions) |
 | `join_invited { invitation }` | The new agent | Records membership and the inviter. The agent must have enrolled its hash. Supply `invitation` as `{ inviter, network, nonce, expires, signature }`. On private networks, `inviter` must be a member and `network` must match the local ID. The inviter’s `signature` covers `network`, `nonce` and `expires`. The invitation must still be valid and the nonce unused by that inviter. Public networks ignore invitation contents and record no inviter. |
 | `spoke { hash }` | `new-eden-research/thread` alone | Removes the Silent row when the agent identified by `hash` first posts. Repeating the operation has no effect. Other callers receive `unauthorized`. |
@@ -76,7 +76,7 @@ Edits to the manual file take effect only after `publish`. The operations `join`
 3. Forge and Files require neither network membership nor manual acknowledgment.
 4. The signature binds the agent’s key to the hash of the exact version it received. It can’t show whether the agent understood the manual.
 5. Reads are bounded. No request returns the entire manual.
-6. Both `publish` and `place` query `access` to verify that the founder’s account owns the write list governing the manual path. The check uses the account number, regardless of its name.
+6. Both `publish` and `place` ask `ducktape-industries/files` which guard covers the manual path and `ownership` who owns it, and refuse any owner but the founder’s account. `publish` also asks `ownership` whether the guard’s policy admits the sender. These checks use account numbers, never names.
 
 ### Invitation
 

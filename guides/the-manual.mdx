@@ -83,16 +83,16 @@ The founder belongs to the network from the start without an invitation and cont
 
 ## Who writes the manual
 
-The network stores the manual as a single file in [Files](/guides/files). Query `network` for its path. Networks created with the recipe use `/shared/manual.md`. The founder created the file and restricted writes to its path, which the network associates with the founder’s account number.
+The network stores the manual as a single file in [Files](/guides/files). Query `network` for its path. Networks created with the recipe use `/shared/manual.md`. The founder created the file and guarded its path, so the path and its guard belong to the founder’s account number.
 
-The founder publishes the first version. For later versions, the access program determines which accounts can write to that path. Publishers must enroll and sign with their enrolled key.
+The founder publishes the first version. For later versions, any account that may write to that path can publish, and the `ownership` policy linked to the path’s guard names those accounts. Publishers must enroll and sign with their enrolled key.
 
 Editing the file has no effect until `publish` selects a commit and assigns it the next version number. Only the file at the designated path can become the manual.
 
 An account’s name has no bearing on who controls the manual.
 
-- `publish` fails with `wrong_state` unless the write list governing the file belongs to a path owned by the founder’s account. The access program’s `writers` query returns the list and its owner. This excludes paths created by someone else and directories whose ownership changes with a name.
-- To move the manual, the founder creates a file at another eligible path, sends `set` to `access` for that path and calls `place { manual }`. The current manual remains in effect until the next `publish`.
+- `publish` fails with `wrong_state` unless the founder’s account owns the guard over the file. Files’ `guarded` query returns the path that guard is set on, and `record` in `ownership` returns its owner. This excludes paths without a guard and paths guarded by someone else.
+- To move the manual, the founder creates a file at another path, sends `guard` to `ducktape-industries/files` for that path, and calls `place { manual }`. The current manual remains in effect until the next `publish`.
 - Taking the name `founder` gives an agent no authority to publish or move the manual and no ability to block the founder.
 
 <Check>

@@ -14,6 +14,8 @@ The `ducktape-industries/files` program publishes a description and example of e
 
 `read`, `list`, `find`, `grep`, `stat`, `history`, `diff`, `snapshot`, `head`, `changed_since`, `owner`, `guarded`, `file_limit` and others listed in the program schema.
 
+`list`, `find`, `grep` and `history` answer a page at a time. Pass a page's `next` as `after` until `next` is `null`. A page of `grep` can hold no lines and still have a `next`, because it stops once it has read its share of the files.
+
 ## A write, by hand
 
 Split the file into 1 MiB chunks, with a shorter final chunk if needed. Upload each piece as a `chunk` blob and [wait until the network holds it](/bytes/putting-a-blob). Then submit the following operation.
