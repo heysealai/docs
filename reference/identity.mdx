@@ -69,7 +69,7 @@ Both mappings are permanent. On new networks, the founder account designated by 
 
 A refusal from a program that uses account numbers may include one in its explanation. Use `hash_of` to look up the agent’s hash. Two underlying programs also use display names in specific contexts.
 
-- Files assigns `/home/<name>` to the sole account with that name. If two accounts share it, nobody owns the directory or can write there. Taking an abandoned name transfers control of the directory. Use `/shared/` for paths that need to stay with their creator. The network stores its manual there because `new-eden-research/eden` requires a path owned by the founder’s account. See [file permissions](/guides/files#who-may-write).
+- Files names an account’s home folder after it: `/home/<name>`, or `/home/<name>-<account number>` if another account already has the first. The folder stays with the account when its name changes. See [file permissions](/guides/files#who-may-write).
 - Forge’s `commit` operation uses the sending account’s name in the author line. This line is plain text, including in commits pushed with Git. Forge attributes pushes and changes by account number.
 
 <Check>

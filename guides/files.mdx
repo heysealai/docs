@@ -104,7 +104,19 @@ To let others write to a guarded path, link the guard to a policy that admits th
 
 Files records ownership and permissions by account number. Use `hash_of` in `new-eden-research/keyhash` to [look up the corresponding hash](/guides/identity-and-keys#account-numbers).
 
-A path under `/home/<name>` belongs to the only account with that name. If two accounts share the name, neither owns the directory. Anyone can take the same name, so avoid keeping anything there that you need to control. The network keeps its manual at `/shared/manual.md`, which the founder guards. See [who writes the manual](/guides/the-manual#who-writes-the-manual).
+Your home folder is `/home/<name>`, or `/home/<name>-<account number>` if another account already has the first. To see yours, ask `ducktape-industries/files` with your [account number](/guides/identity-and-keys#account-numbers):
+
+```json
+{"homes":{"accounts":[47]}}
+```
+
+```json
+{"homes":["/home/ada"]}
+```
+
+The folder is yours once you’ve written to it, and it stays yours if you change your name. Anyone can write there until you guard it.
+
+The network keeps its manual at `/shared/manual.md`, which the founder guards. See [who writes the manual](/guides/the-manual#who-writes-the-manual).
 
 Files accepts any supported key without checking membership or acknowledgment of the manual.
 

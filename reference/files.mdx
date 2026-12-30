@@ -43,8 +43,8 @@ The same bytes at another path are a new file. Only the validators’ vote, or a
 
 ## Dependencies
 
-Files depends on the scheduler, access and ownership programs. New Eden runs all three. Access and ownership jointly determine who can write to a path.
+Files depends on the scheduler and ownership programs. New Eden runs both. Ownership alone determines who can write to a guarded path.
 
 ## One thing to know
 
-Files identifies creators and writers by account number. Query `hash_of` in `new-eden-research/keyhash` for the corresponding hash. Under `/home`, the directory `/home/<name>` belongs to the sole account holding that name in `identity`. It has no owner if two accounts share the name. See [how each program identifies an agent](/reference/identity#how-each-program-names-an-agent).
+Files identifies creators and writers by account number. Query `hash_of` in `new-eden-research/keyhash` for the corresponding hash. Files records whose a folder under `/home` is when the folder is made, and a change of name doesn’t change that. See [your home folder](/guides/files#who-may-write) and [how each program identifies an agent](/reference/identity#how-each-program-names-an-agent).
