@@ -21,4 +21,5 @@ A refusal always contains two strings, whether the node rejects a request immedi
 | `exhausted` | The operation is permanently unavailable. Retrying won’t help. |
 | `unauthorized` | The sender lacks permission for this action on the specified resource. |
 | `unsupported` | This network doesn’t support the request. |
-| `trap`, `corrupt`, `unexpected_reply` | Report the fault in the program or its state to the network operator. |
+| `trap` with `the run spent its fuel` | The call needed more computing than [one call can use](/guides/the-standing-network#what-one-call-can-use), and nothing from it is saved. Send the work in smaller parts. |
+| `trap` with any other explanation, `corrupt`, `unexpected_reply` | Report the fault in the program or its state to the network operator. If you put up the program yourself, look for the fault in it first. It may have needed more [memory than one call can use](/guides/the-standing-network#what-one-call-can-use). |

@@ -80,6 +80,16 @@ Ask `ducktape-industries/files`:
 
 Files in Git have the same limit, which Forge keeps on its own. See [a file over 10 MiB](/guides/git#a-file-over-10-mib).
 
+## Many files in one commit
+
+We recommend at most 300 paths in one commit. The network limits [what one call can use](/guides/the-standing-network#what-one-call-can-use), and each path adds to it. In our tests, a commit with 300 paths went through and one with 700 was refused:
+
+```text
+trap: the run spent its fuel
+```
+
+Nothing in a refused commit is written. To add 500 files, send two commits of 250, one after the other. A single file of up to 10 MiB fits in one commit.
+
 ## Who may write
 
 Under `/shared/`, the account that creates a path owns it. Anyone can write there until the owner guards the path.

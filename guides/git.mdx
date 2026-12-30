@@ -194,6 +194,7 @@ Each response contains JSON encoded as text in the `json` field. The program’s
 
 - `log`, `tree` and `read` answer for the head of the default branch unless you give `rev`, a branch or a commit’s id. The answer to `tree` names the commit it read.
 - `commit` adds to the head of its `branch`, or of the default branch when it starts a new one. To start a new branch from another commit of the same repository, give that commit as `from`. The first commit of a new repository has no parent and holds only the files you send. No field names a commit of another repository to build on: push with Git for that.
+- We recommend at most 1,000 files in one `commit`. The network limits [what one call can use](/guides/the-standing-network#what-one-call-can-use). In our tests, 1,000 files went through and 3,000 were refused with `trap: the run spent its fuel`. Nothing in a refused commit is written. To add more files at once, push with Git: the helper sends a large push in steps.
 
 ## Inspect repository contents
 
