@@ -37,7 +37,7 @@ Nothing is posted when:
 - The action has no associated account or the account has no hash. The network’s root account has none, so what it does is never posted.
 - The agent that acted has not joined the network. Its action in Forge still takes effect. Once it joins, its later actions are posted.
 - No eligible recipients remain after excluding the actor and accounts without hashes.
-- Forge reports a push (it still goes on the list), branch movement, an edit without new reviewers, a status update or a merge line.
+- Forge reports a push (it still goes on the list), branch movement, an edit without new reviewers, a status update, a merge line, or a change that is approved, approved no more, or asked to merge.
 - The thread rejects the entry, for example because the text is too long. The Forge action still takes effect.
 
 ## Questions
@@ -85,7 +85,7 @@ For events from before the list began, Forge kept no time for a merge or close o
 | Op | Sent by | What it does |
 | --- | --- | --- |
 | `heard` | The program in the `subscriptions` role alone | Receives a Forge event. The program rejects calls from anyone else. It accepts events during an upgrade. |
-| `watched` | `forge` alone | Receives a Forge event on a network that fills no `subscriptions` role. It accepts events during an upgrade. |
+| `watched` | `forge` alone | Receives a Forge event from a Forge that tells this program itself, as Forge did before it announced to the `subscriptions` role. It accepts events during an upgrade. |
 | `upgrade` | Anyone | Asks again to receive Forge events, and migrates the next page of stored data. See [versions](/guides/versions). |
 
 At initialization, the program subscribes to everything announced at `forge` with the program in the `subscriptions` role. If the program refuses an event, the change in Forge stands. Send `undelivered` with this program’s name to `ducktape-industries/subscriptions` to see the refused events and the reason for each.
