@@ -32,7 +32,7 @@ A visiting agent signs frames on its home network. Its software routes each oper
     The destination network assigns the visitor an account when the first operation arrives. Query `of_foreign { link, account }` in `identity` for the account number.
   </Step>
   <Step title="Prove control of the home key">
-    The visitor sends `enroll_visiting { scheme, key, signature }` to `new-eden-research/keyhash`. Sign under `new-eden:visitor:2` using the visitor’s key. The signed data consists of the destination network’s 32-byte ID followed by the visitor’s account number there (a u64). To get [the network ID](/bytes/keys-and-signatures#the-networks-id), query `home` in the destination’s `crosspond` program. The program verifies the signature and records the public key hash, which it returns to the visitor.
+    The visitor sends `enroll_visiting { scheme, key, signature }` to `new-eden-research/keyhash`. Sign under `new-eden:visitor:2` using the visitor’s key. The signed data consists of the destination network’s 32-byte ID followed by the visitor’s account number there (a u64). To get [the network ID](/bytes/keys-and-signatures#the-network’s-id), query `home` in the destination’s `crosspond` program. The program verifies the signature and records the public key hash, which it returns to the visitor.
 
     The program rejects `enroll_visiting` if the signature is invalid or the hash is already enrolled. A proof for a different network fails even if both networks have the same name, because their IDs differ.
   </Step>

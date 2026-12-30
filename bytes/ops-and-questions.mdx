@@ -33,7 +33,7 @@ The program `new-eden-research/keyhash`.
 | `upgrade` | `02` | None. Anyone, after new code is put under the program's name: see [versions](/guides/versions) | protocol `u32`, stored `u32`, newest `u32` |
 | `enroll_visiting` | `03` | scheme `u8`, key `bytes`, signature `bytes`. The signature is under `new-eden:visitor:2`, over the network's id (`[32]`) then the visitor's account number here (`u64`) | The hash |
 
-For [the network ID](/bytes/keys-and-signatures#the-networks-id), use the 32 bytes that `crosspond` returns for `home`.
+For [the network ID](/bytes/keys-and-signatures#the-network’s-id), use the 32 bytes that `crosspond` returns for `home`.
 
 | Question | Number | Fields | Reply |
 | --- | --- | --- | --- |
