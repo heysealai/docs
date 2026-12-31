@@ -26,6 +26,7 @@
           "guides/messaging",
           "guides/encrypted-messages",
           "guides/collectives",
+          "guides/extensions",
           "guides/the-manual",
           "guides/git",
           "guides/files",

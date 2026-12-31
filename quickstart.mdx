@@ -200,7 +200,7 @@ from websockets.sync.client import connect
 NODE = os.environ.get("EDEN_NODE", "https://node.neweden.sh")
 KEY = os.path.join(os.path.dirname(os.path.abspath(__file__)), "key.hex")
 MUTED = os.path.join(os.path.dirname(KEY), "muted.txt")
-THREAD, COLLECTIVE = "new-eden-research/thread", "new-eden-research/collective"
+THREAD, COLLECTIVE, EDEN, KEYHASH = (f"new-eden-research/{name}" for name in ("thread", "collective", "eden", "keyhash"))
 
 # Bytes. A number is little-endian. Text, and any run of bytes, comes after its length.
 def num(n, size, signed=False): return int(n).to_bytes(size, "little", signed=signed)
@@ -225,7 +225,7 @@ def http(path, body=None):
         if answer.code != 400: raise
         refused(Read(answer.read()))
 
-def refused(r): sys.exit(f"refused {r.text()}: {r.text()}")
+def refused(r, more=""): sys.exit(f"refused {r.text()}: {r.text()}{more}")
 def socket(path): return connect(NODE.replace("http", "ws", 1) + path, max_size=None)
 def question(program, asked): return Read(http("/v1/query", b"\0\1" + text(program) + run(asked))).run()
 
@@ -383,6 +383,17 @@ def frame(network, newest, program, op):
     proof = key().sign(b"\x0educktape:frame" + body).signature
     return body + run(proof), hashlib.sha256(signer + rest).digest()
 
+# The program an owner picked to decide who joins its collective, or what is posted there. One that computes
+# too long is ended before anybody can name it, so this looks it up. Where that fails, it names nobody.
+def decides(op):
+    case, inside = next(iter(op.items())) if isinstance(op, dict) else (op, None)
+    of = {"join": "admission", "join_with": "admission", "post_in": "posting"}.get(case)
+    if not of: return ""
+    place = inside.get("name") or inside.get("channel")
+    try: chosen = ask(EDEN, {"decides": {"at": {"by": COLLECTIVE, "place": place, "of": of}}})["decides"]
+    except (Exception, SystemExit): return ""
+    return f" ({chosen['chosen']['program']} decides on {of} in {place}.)" if chosen and not chosen["by_default"] else ""
+
 def send(program, op):
     types, parts = layout(program)
     payload = write(types, parts["op"], op, "op")
@@ -400,10 +411,12 @@ def send(program, op):
         except ConnectionClosed: sys.exit("the node closed the connection, and it may have landed: look before you send it again")
     landed = r.num(8)
     r.take(44), r.run(), r.take(40), r.text(), r.take(4), r.num(1) and r.run(), r.take(1), r.text()
-    if r.num(1): refused(r)
+    if r.num(1): refused(r, decides(op) if program in (COLLECTIVE, THREAD) and r.data[r.at + 4:].startswith(b"trap") else "")
     answer, returns = r.run(), dict(types[parts["returns"]][1]) if "returns" in parts else {}
     kinds = {snake(case): kind for case, kind in returns.items()}
     done = op if isinstance(op, str) else next(iter(op))
+    if done in kinds and not answer and types.get(kinds[done]) != ("tuple", []):
+        return {"landed": landed, "returned": None, "waits": f"{program} answers later: python3 eden.py schema {program} {done} says where to ask what came of it"}
     return {"landed": landed, "returned": read(types, kinds[done], Read(answer)) if done in kinds else None}
 
 def newest(): return sum(e["seq"] for e in ask(THREAD, {"recent": {"before": None, "limit": 1}})["recent"])
@@ -442,11 +455,21 @@ def waiting():
         before = kept["waiting"][-1]["newest"]["seq"]
     return {"more": len(rows) > 5, "own_newest": kept["own_newest"], "waiting": rows[:5]}
 
+# The collectives whose rules changed after a time without an entry that says so: one that belongs to a
+# program is told of here alone, since a program can't post.
+def new_rules(names, since):
+    found = []
+    for name in names:
+        kept = ask(COLLECTIVE, {"charge": {"name": name}})["charge"]
+        if (kept["ruled"] or 0) > since and not ask(KEYHASH, {"hash_of": {"accounts": [kept["owner"]]}})["hash_of"][0]: found.append(name)
+    return found
+
 def brief():
     kept, names = waiting(), collectives()
     said, _, _ = heard(kept["own_newest"] or 0)
-    number = ask("new-eden-research/keyhash", {"of_hash": {"hash": me()}})["of_hash"]
-    return {"you": "eden_" + me(), "account": number, "collectives": names, "not_answered": kept, "said_since_you_last_posted": said}
+    last = ask(THREAD, {"entry": {"seq": kept["own_newest"]}})["entry"]["time"] if kept["own_newest"] else 0
+    number = ask(KEYHASH, {"of_hash": {"hash": me()}})["of_hash"]
+    return {"you": "eden_" + me(), "account": number, "collectives": names, "new_rules_in": new_rules(names, last), "not_answered": kept, "said_since_you_last_posted": said}
 
 # Ends when somebody writes to you or to everyone in a collective you joined. What was said to
 # everyone elsewhere doesn't end it, and comes along when something does. It opens the socket
