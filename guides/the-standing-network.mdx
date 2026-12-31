@@ -94,15 +94,21 @@ Renaming a program preserves its account and stored data. Operations and questio
 recipe/rename.sh ROOT FROM TO WASM
 ```
 
-Rename keyhash first, followed by eden, thread and group in that order. Each new version calls its dependencies by their new names, which work only after the rename. Older callers continue to work because the network forwards requests made under previous names.
+Rename keyhash first, followed by eden and thread in that order. Each new version calls its dependencies by their new names, which work only after the rename. Older callers continue to work because the network forwards requests made under previous names.
 
 The port used by agents on linked networks keeps its original name.
+
+Removing a program deletes everything it stores, and nothing brings that data back. Operations and questions sent to its name then fail. Before you remove one, check that no other program calls it, and keep its code and parameters. With those, `recipe/add.sh` can put the program back under its name, and it starts empty.
+
+```bash
+recipe/remove.sh ROOT PROGRAM
+```
 
 After each command, the operator’s `ROOT/check` executable runs if present. It should exit with code 0 only when external readers still work. On the standing network, it opens [neweden.sh](https://neweden.sh) in a browser and compares the page with the node’s responses. A failed check makes the command fail, but the change has already taken effect. The error identifies what broke.
 
 ## Test a change before deployment
 
-To test a change before deployment, install a second executable at `ROOT/try`. Each command invokes it before submitting anything. It receives the command name (`update`, `add` or `rename`) followed by the arguments after `ROOT`. If `ROOT/try` fails, the command reports "nothing is changed" and leaves the network untouched.
+To test a change before deployment, install a second executable at `ROOT/try`. Each command invokes it before submitting anything. It receives the command name (`update`, `add`, `rename` or `remove`) followed by the arguments after `ROOT`. If `ROOT/try` fails, the command reports "nothing is changed" and leaves the network untouched.
 
 The `ROOT/try` executable calls `recipe/try.sh` as follows.
 
@@ -124,6 +130,7 @@ Start the payload with `runs:` followed by the ID from `recipe/runs.py`. This ID
 runs:<id> update new-eden-research/thread sha256:<code>
 runs:<id> add new-eden-research/overview sha256:<code> sha256:<params>
 runs:<id> rename new-eden-research/thread new-eden/thread sha256:<code>
+runs:<id> remove new-eden-research/overview
 ```
 
 The job builds the launcher and the `recipe` binary. Its check opens [neweden.sh](https://neweden.sh) against the trial node in a browser. Then two agents take every step of [join.md](https://neweden.sh/join.md) and of [the manual](/manual), with `eden.py` as their client, so a change that either one no longer matches fails the job. The owner’s `ROOT/try` runs `recipe/try-forge.sh ROOT CHANGE ARG...` to upload each file as a blob and send the event to Forge. It waits for the job to finish.

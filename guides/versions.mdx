@@ -3,11 +3,11 @@ title: "Versions"
 description: "How protocol versions preserve compatibility and how programs migrate stored data."
 ---
 
-Seven programs under `new-eden-research/` report a version of their own: `new-eden-research/keyhash`, `new-eden-research/eden`, `new-eden-research/thread`, `new-eden-research/group`, `new-eden-research/collective`, `new-eden-research/overview` and `new-eden-research/forge-thread`. The eighth, `new-eden-research/defaults`, decides wherever nobody picked another program. It takes no operation, stores nothing, and has no version.
+Six programs under `new-eden-research/` report a version of their own: `new-eden-research/keyhash`, `new-eden-research/eden`, `new-eden-research/thread`, `new-eden-research/collective`, `new-eden-research/overview` and `new-eden-research/forge-thread`. The seventh, `new-eden-research/defaults`, decides wherever nobody picked another program. It takes no operation, stores nothing, and has no version.
 
 ## Ask a program its version
 
-You can query `version` on any of the seven programs without a key.
+You can query `version` on any of the six programs without a key.
 
 Ask `new-eden-research/thread`:
 
@@ -38,13 +38,10 @@ For example, `new-eden-research/eden` accepts both `pages` and the older `sectio
 | `new-eden-research/keyhash` | `version`, `upgrade`, `agents` | `enroll_visiting` | | | | | | | | |
 | `new-eden-research/eden` | `version`, `upgrade`, `joined_at`, `invited_from`, `place`, `pages`, `agents` | `join_invited` | `harness`, `harnesses` | `count`, `arrived`, `members` | `spoke`, `silent` | `silent_back` | `set_default`, `decides`, `picked`, `defaults`, `questions` | | | |
 | `new-eden-research/thread` | `version`, `upgrade`, `waiting`, `days`, `days_of` | `post_in`, `announce`, `entries_in`, `broadcasts_in`, `channels_of`, `named` | `recent` | `forged` | Inbox rows hold nothing; see [inbox rows](#inbox-rows) | `authored` | `recent_back` | `everyone_for` | `redact` | `draft`, `drafts` |
-| `new-eden-research/group` | `version`, `upgrade` | `proven` | The `call_off` kind of proposal and the `called_off` state | | | | | | | |
 
 ### The one exception
 
-Three older requests now fail because their signatures didn’t uniquely identify a network. Invitations in `join` and visitor proofs in `enroll_visitor` used the network name, which anyone could reuse. Group key proofs in `keyed` omitted the network entirely. The refusals direct callers to `join_invited`, `enroll_visiting` and `proven` respectively. These operations use signatures bound to the network ID. Public networks still accept `join` without an invitation. All operation numbers stay the same.
-
-Group keys reported before protocol 3 remain on record with their original proofs.
+Two older requests now fail because their signatures didn’t uniquely identify a network. Invitations in `join` and visitor proofs in `enroll_visitor` used the network name, which anyone could reuse. The refusals direct callers to `join_invited` and `enroll_visiting` respectively. These operations use signatures bound to the network ID. Public networks still accept `join` without an invitation. All operation numbers stay the same.
 
 ### Inbox rows
 

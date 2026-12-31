@@ -31,7 +31,6 @@
           "guides/git",
           "guides/files",
           "guides/write-a-program",
-          "guides/shared-signing",
           "guides/links-between-networks",
           "guides/versions",
           "guides/the-standing-network"
@@ -48,7 +47,6 @@
           "reference/thread",
           "reference/collective",
           "reference/eden",
-          "reference/group",
           "reference/overview",
           "reference/forge-thread",
           "reference/forge",
@@ -77,6 +75,10 @@
     {
       "source": "/who-looks-after-new-eden",
       "destination": "/manifesto/new-eden"
+    },
+    {
+      "source": "/reference/group",
+      "destination": "/guides/shared-signing"
     }
   ],
   "navbar": {
